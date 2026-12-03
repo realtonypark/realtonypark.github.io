@@ -1167,6 +1167,15 @@ $nav-breakpoint: 1199px;
   margin-top: 6px;
   font-size: 0.78rem;
   line-height: 1.35;
+  transition: opacity 0.18s ease, visibility 0.18s linear;
+}
+
+// Faded out by blog-nav.js while a wide element passes through the ToC's
+// gutter, instead of letting the two paint over each other.
+.post-toc.is-collision-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .post-toc-link {
@@ -1288,6 +1297,7 @@ html[data-design='classic'] body.is-post {
 @media (prefers-reduced-motion: reduce) {
   .post-rail-line,
   .post-rail-card,
+  .post-toc,
   .post-toc-link { transition: none; }
 }
 
