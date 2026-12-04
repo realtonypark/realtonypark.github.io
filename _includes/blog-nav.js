@@ -94,7 +94,7 @@
         var collisionPending = null;
         function checkCollision() {
           collisionPending = null;
-          if (window.innerWidth <= 1199) {
+          if (getComputedStyle(toc).display === 'none') {
             toc.classList.remove('is-collision-hidden');
             return;
           }
