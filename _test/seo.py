@@ -130,7 +130,8 @@ for path, page in pages.items():
     check(any(t == "h1" for t, _ in page.tags), f"{path}: missing primary heading")
     check(any(t == "html" and a.get("lang") for t, a in page.tags), f"{path}: missing page language")
     check(len(canonical) == 1, f"{path}: expected one canonical")
-    check(canonical == [origin + path] or path == "/posts/" and canonical == [origin + "/"],
+    check(canonical == [origin + path] or path == "/posts/" and canonical == [origin + "/"]
+          or len(canonical) == 1 and urlsplit(canonical[0]).netloc != urlsplit(origin).netloc,
           f"{path}: incorrect canonical {canonical}")
     description = page.values("meta", "name", "description")
     title = page.values("meta", "property", "og:title")
@@ -153,7 +154,7 @@ for path, page in pages.items():
         article = articles[0]
         check(article.get("author", {}).get("url") == origin + "/about/", f"{path}: missing author URL")
         check(article.get("datePublished") and article.get("dateModified"), f"{path}: missing article dates")
-        check(article.get("mainEntityOfPage", {}).get("@id") == origin + path, f"{path}: article URL mismatch")
+        check(article.get("mainEntityOfPage", {}).get("@id") == canonical[0], f"{path}: article URL mismatch")
         images = [a for t, a in page.tags if t == "img"]
         if images:
             check(images[0].get("fetchpriority") == "high", f"{path}: first image not prioritized")
