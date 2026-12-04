@@ -1176,6 +1176,10 @@ $nav-breakpoint: 1199px;
   visibility: hidden;
   pointer-events: none;
   transition: opacity 0.18s ease-in-out, visibility linear 0.18s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .post-toc-link {
