@@ -2222,6 +2222,8 @@ html:not([data-design='quiet']) {
  * The single-index markup (bio section, year markers) ships
  * with the hidden attribute; each design that uses it displays it here.
  */
+body > .tinkering-banner { display: none; }
+
 html[data-design='quiet'] {
   --bg: #fdfdfc;
   --text: #111111;
@@ -2345,6 +2347,7 @@ html[data-design='quiet'] {
     transform: translateX(-50%);
 
     .tinkering-scene { position: relative; }
+    .tinkering-next { display: none; }
 
     canvas {
       display: block;
@@ -2355,24 +2358,81 @@ html[data-design='quiet'] {
     }
 
     figcaption {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
       margin-top: 10px;
       font-size: 13px;
       color: color-mix(in srgb, var(--text) 63%, var(--bg));
       a { color: inherit; &:hover { color: var(--text); } }
     }
+  }
 
-    .tinkering-playback {
-      font: inherit;
-      color: inherit;
+  body > .tinkering-banner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: 68px 0 88px;
+    overflow: hidden;
+    transform: none;
+    background: #08080a;
+
+    .tinkering-scene {
+      width: 147%;
+      translate: -5% 0;
+    }
+
+    canvas {
+      border-radius: 0;
       background: transparent;
-      border: 0;
-      padding: 2px 0 2px 8px;
-      cursor: pointer;
-      &:hover, &:focus-visible { color: var(--text); }
+      mask-image: linear-gradient(transparent, #000 12%, #000 92%, transparent);
+    }
+
+    .tinkering-next {
+      position: absolute;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      z-index: 1;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      transform: translateX(-50%);
+      border: 1px solid #494744;
+      border-radius: 50%;
+      background: #181719;
+      color: #f5ecdf;
+      font: 27px/1 system-ui, sans-serif;
+      text-decoration: none;
+    }
+
+    figcaption {
+      position: absolute;
+      top: max(24px, env(safe-area-inset-top));
+      inset-inline: 16px;
+      margin: 0;
+      color: #a9a2a0;
+      text-align: center;
+
+      .tinkering-credit { display: none; }
+    }
+
+    .tinkering-next:focus-visible { outline: 2px solid #fff0be; }
+
+    @media (orientation: landscape) {
+      .tinkering-scene {
+        width: min(100%, calc((100svh - 156px) * 2.25));
+        translate: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .tinkering-object:is([data-object='latte'], [data-object='writing']) {
+        min-width: 44px;
+        min-height: 44px;
+      }
     }
   }
 
@@ -2423,6 +2483,11 @@ html[data-design='quiet'] {
     &[data-object='writer']::after { right: 34%; bottom: 51%; }
     &[data-object='flowers']::after { right: 30%; bottom: 26%; }
     &[data-object='tars']::after { right: 26%; bottom: 14%; }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-object='photo']:not([hidden])::before {
+        animation: tinkering-shine 1.15s 0.25s ease-in-out backwards;
+      }
+    }
     @media (hover: none) { &::after { opacity: 0.86; } }
     @media (prefers-reduced-motion: reduce) { &, &::before { transition: none; } }
 
@@ -2432,6 +2497,12 @@ html[data-design='quiet'] {
       &::after { top: 12px; right: 12px; bottom: auto; }
       &:hover, &:focus-visible { background: transparent; box-shadow: none; }
     }
+  }
+
+  @keyframes tinkering-shine {
+    from { background-size: 240% 220%; background-position: 112% 113%; opacity: 0; }
+    28%, 72% { opacity: 0.85; }
+    to { background-size: 240% 220%; background-position: -12% -13%; opacity: 0; }
   }
 
   .tinkering-detail {
@@ -3026,8 +3097,6 @@ html[data-design='quiet'] {
 }
 
 @media (max-width: 768px) {
-  .tinkering-banner { display: none; }
-
   html[data-design='quiet'] {
     .site-header { padding-top: 48px; }
     .post-header { margin-top: 36px; }
