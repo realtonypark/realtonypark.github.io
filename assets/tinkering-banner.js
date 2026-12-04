@@ -843,6 +843,26 @@ function twill(ctx) {
   return ctx.createPattern(sample, 'repeat');
 }
 
+// Black-and-white Breton stripes for the writer's top. One pattern per
+// canvas: the torso sprite and the arms paint on different contexts.
+const stripeCache = new WeakMap();
+function stripes(ctx) {
+  let knit = stripeCache.get(ctx);
+  if (!knit) {
+    const sample = document.createElement('canvas');
+    sample.width = 2;
+    sample.height = 24;
+    const bands = sample.getContext('2d');
+    bands.fillStyle = '#f2efe6';
+    bands.fillRect(0, 0, 2, 24);
+    bands.fillStyle = '#22252c';
+    bands.fillRect(0, 0, 2, 12);
+    knit = ctx.createPattern(sample, 'repeat');
+    stripeCache.set(ctx, knit);
+  }
+  return knit;
+}
+
 function chair(paint, front = false) {
   const { fill, line, gradient } = paint;
   const varnish = gradient([719, 416], [880, 449], [
@@ -944,7 +964,7 @@ function glove(paint, x, y, angle, pinch, press = 0) {
 }
 
 function writerStatic(paint, fabric) {
-  const { fill, line, ellipse, gradient } = paint;
+  const { ctx, fill, line, ellipse, gradient } = paint;
   const trousers = 'M749 414 Q730 407 697 406 661 399 655 430 L642 523 693 539 704 461 Q766 480 813 470 L843 447Z';
   fill(trousers, gradient([676, 415], [783, 505], [
     [0, '#67543d'], [0.42, '#4c4030'], [1, '#28261e'],
@@ -955,29 +975,28 @@ function writerStatic(paint, fabric) {
   line('M678 406 Q711 398 737 419 T792 445', '#a088565b', 2.4);
 
   const coat = 'M716 309 C717 287 735 274 769 268 C794 264 807 272 821 288 Q839 313 847 356 L861 432 Q869 454 850 464 Q815 483 771 477 Q744 467 739 444 L716 376 Q704 337 716 309Z';
+  fill(coat, stripes(ctx));
   fill(coat, gradient([702, 310], [874, 439], [
-    [0, '#a5894d'], [0.28, '#a98a50'], [0.43, '#b69a62'], [0.64, '#907240'],
-    [0.86, '#655033'], [1, '#54442d'],
+    [0, '#ffffff2e'], [0.45, '#00000000'], [1, '#0000004d'],
   ]));
-  fill(coat, fabric);
-  line('M722 315 Q710 357 734 395 L754 454 Q765 475 793 477', '#5e482d9d', 1.7);
-  line('M764 287 Q817 278 835 332 L853 414 Q858 434 851 446', '#ddb8768f', 1.0);
+  line('M722 315 Q710 357 734 395 L754 454 Q765 475 793 477', '#17181c8f', 1.7);
+  line('M764 287 Q817 278 835 332 L853 414 Q858 434 851 446', '#ffffff70', 1.0);
   line('M746 360 Q758 387 764 411 Q778 442 785 468 M754 355 Q772 391 783 433',
-    '#624b3187', 1.3);
-  fill('M718 294 Q747 279 780 269 C786 268 801 277 784 287 Q759 304 729 304Z', '#76582f');
-  fill('M725 289 Q750 276 778 271 Q794 274 779 283 Q749 302 725 297Z', '#513b23');
-  line('M722 297 Q747 305 784 283 M723 291 Q747 279 777 271', '#c4a567b8', 1.15);
-  ellipse(754, 278, 29, 12, '#b69a61', -0.22);
+    '#17181c7a', 1.3);
+  fill('M718 294 Q747 279 780 269 C786 268 801 277 784 287 Q759 304 729 304Z', '#23262d');
+  fill('M725 289 Q750 276 778 271 Q794 274 779 283 Q749 302 725 297Z', '#101216');
+  line('M722 297 Q747 305 784 283 M723 291 Q747 279 777 271', '#f2efe6a8', 1.15);
+  ellipse(754, 278, 29, 12, '#23262d', -0.22);
 }
 
 function writerArms(paint, fabric, pose) {
-  const { fill, line, gradient } = paint;
+  const { ctx, fill, line, gradient } = paint;
   const rightX = pose.right[0] - writerOffset;
   const rightY = pose.right[1];
   const farSleeve = `M729 325 Q708 311 ${rightX + 23},${rightY - 4}
     L${rightX + 18},${rightY + 12} Q695 338 722 352Z`;
-  fill(farSleeve, gradient([647, 300], [728, 352], [[0, '#977649'], [0.45, '#866235'], [1, '#684c2a']]));
-  fill(farSleeve, fabric);
+  fill(farSleeve, stripes(ctx));
+  fill(farSleeve, gradient([647, 300], [728, 352], [[0, '#ffffff26'], [1, '#0000004d']]));
   glove(paint, rightX, rightY, 0.37, false, pose.rightPress);
 
   const handX = pose.left[0] - writerOffset;
@@ -994,15 +1013,15 @@ function writerArms(paint, fabric, pose) {
     L${cuff(10)}
     Q${elbowX - 36},${elbowY + 14} ${elbowX - 6},${elbowY + 16}
     Q704 360 739 353 C765 348 768 319 750 307Z`;
+  fill(sleeve, stripes(ctx));
   fill(sleeve, gradient([681, 303], [697, 355], [
-    [0, '#b99c65'], [0.44, '#a48650'], [0.73, '#8e7042'], [1, '#745733'],
+    [0, '#ffffff2e'], [0.5, '#00000000'], [1, '#0000004d'],
   ]));
-  fill(sleeve, fabric);
-  line(sleeve, '#6a502d9f', 1.2);
+  line(sleeve, '#17181c8f', 1.2);
   line(`M${cuff(4)} Q${elbowX - 43},${elbowY - 4} ${elbowX - 14},${elbowY + 8}
     Q${elbowX + 3},${elbowY + 17} ${elbowX + 10},${elbowY - 3} M698 338 Q716 334 727 327`,
-    '#684e2d9d', 1.48);
-  line('M710 313 Q743 301 751 318', '#dfbc807d', 1.2);
+    '#17181c85', 1.48);
+  line('M710 313 Q743 301 751 318', '#ffffff70', 1.2);
 
   glove(paint, handX, handY, cuffAngle, pose.holding, pose.leftPress);
 }
