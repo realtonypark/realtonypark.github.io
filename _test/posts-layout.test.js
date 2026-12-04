@@ -207,7 +207,8 @@ test("quiet design shows the single-index markup and nothing else does", () => {
   assert.match(peek, /Tony \(Seunghyeon\) Park.*small: true/);
   assert.match(styles, /\.qp-panel\.qp-small \{ width: 146px; \}/);
   assert.match(peek, /side === "left"[\s\S]*?blurbRect\.left - 48 - cardW - m >= 0[\s\S]*?blurbRect\.left - 48 - pw/);
-  assert.match(peek, /Math\.max\(m, Math\.min\(r\.top, vh - ph - m\)\)/);
+  assert.match(peek, /dockBottom = Math\.min\(dockBottom, bannerRect\.top - gap\)/);
+  assert.match(peek, /Math\.max\(m, Math\.min\(r\.top, dockBottom - ph\)\)/);
   assert.match(peek, /el\(p\.href \? "a" : "span", "qp-panel" \+ \(p\.small \? " qp-small" : ""\)\)/);
   assert.doesNotMatch(peek, /invest: \{/);
   assert.match(peek, /a\.tabIndex = -1;/);

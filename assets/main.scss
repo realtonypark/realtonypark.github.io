@@ -2989,7 +2989,7 @@ html[data-design='quiet'] {
     display: block;
     position: relative;
     width: 100%;
-    max-height: 280px;
+    max-height: var(--qp-photo-max-height, 280px);
     overflow: hidden;
     background: var(--box-bg);
     border-radius: 4px;
