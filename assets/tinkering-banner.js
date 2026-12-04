@@ -1364,6 +1364,44 @@ for (const button of objects) {
   });
   button.addEventListener('click', () => openDetail(button));
 }
+
+// The phone banner's down-arrow glides to the homepage instead of jumping.
+const nextLink = figure.querySelector('.tinkering-next');
+let scrollAnimation = 0;
+
+function stopScrollGlide() {
+  if (scrollAnimation) cancelAnimationFrame(scrollAnimation);
+  scrollAnimation = 0;
+  window.removeEventListener('wheel', stopScrollGlide);
+  window.removeEventListener('touchmove', stopScrollGlide);
+}
+
+nextLink?.addEventListener('click', (event) => {
+  // Honor reduced motion: keep the instant fragment jump.
+  if (motion.matches) return;
+  event.preventDefault();
+  stopScrollGlide();
+  const from = window.scrollY;
+  const to = home.getBoundingClientRect().top + from;
+  const start = performance.now();
+  const glideMs = 1400;
+  const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // A swipe or wheel mid-glide hands control back to the reader.
+  window.addEventListener('wheel', stopScrollGlide, { passive: true });
+  window.addEventListener('touchmove', stopScrollGlide, { passive: true });
+  const step = (now) => {
+    const progress = Math.min((now - start) / glideMs, 1);
+    window.scrollTo(0, from + (to - from) * glide(progress));
+    if (progress < 1) {
+      scrollAnimation = requestAnimationFrame(step);
+    } else {
+      stopScrollGlide();
+      history.replaceState(null, '', '#home-index');
+      home.focus({ preventScroll: true });
+    }
+  };
+  scrollAnimation = requestAnimationFrame(step);
+});
 detail.addEventListener('click', (event) => {
   if (event.target === detail) detail.close();
 });
