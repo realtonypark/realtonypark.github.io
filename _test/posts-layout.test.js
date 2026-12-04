@@ -206,7 +206,8 @@ test("quiet design shows the single-index markup and nothing else does", () => {
   assert.match(peek, /tony: \{ h: 30, side: "left", panels: \[/);
   assert.match(peek, /Tony \(Seunghyeon\) Park.*small: true/);
   assert.match(styles, /\.qp-panel\.qp-small \{ width: 146px; \}/);
-  assert.match(peek, /side === "left"/);
+  assert.match(peek, /side === "left"[\s\S]*?blurbRect\.left - 48 - cardW - m >= 0[\s\S]*?blurbRect\.left - 48 - pw/);
+  assert.match(peek, /var top = left \? r\.top : r\.top \+ r\.height \/ 2 - ph \/ 2;/);
   assert.match(peek, /el\(p\.href \? "a" : "span", "qp-panel" \+ \(p\.small \? " qp-small" : ""\)\)/);
   assert.doesNotMatch(peek, /invest: \{/);
   assert.match(peek, /a\.tabIndex = -1;/);
@@ -223,7 +224,8 @@ test("quiet design shows the single-index markup and nothing else does", () => {
   assert.match(styles, /html\[data-design='quiet'\][\s\S]*?\.site-nav \{ display: none; \}/);
   assert.match(styles, /\.qilinked a,[\s\S]*?\.qilinked \.qi-tony \{[\s\S]*?font-weight: 500;/);
   assert.match(styles, /\.qilinked a,[\s\S]*?\.qilinked \.qi-tony \{[\s\S]*?text-decoration-color: #d9d9d9;/);
-  assert.match(styles, /\.qilinked \.qi-tony \{[\s\S]*?text-decoration: underline;/);
+  assert.match(styles, /\.qilinked \.qi-tony \{[\s\S]*?text-decoration-line: underline;/);
+  assert.doesNotMatch(styles, /\.qilinked \.qi-tony \{[^}]*text-decoration: underline;/);
   assert.match(styles, /\.qi-contact a \{ font-weight: 500; \}/);
   assert.match(styles, /\.qpeek\.is-open \{[\s\S]*?pointer-events: auto;/);
   assert.match(styles, /\.qpeek\.qp-pair:not\(\.qp-compact\) \.qp-panel \{ width: 150px; \}/);

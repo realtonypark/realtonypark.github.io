@@ -154,7 +154,10 @@
       peek.style.left = left
         ? (blurbRect.left - 48 - pw) + "px"
         : (blurbRect.right + 48) + "px";
-      peek.style.top = Math.max(m, Math.min(r.top + r.height / 2 - ph / 2, vh - ph - m)) + "px";
+      // Left cards hang from the word's top line so the card top stays
+      // below the site header; right cards center on the word.
+      var top = left ? r.top : r.top + r.height / 2 - ph / 2;
+      peek.style.top = Math.max(m, Math.min(top, vh - ph - m)) + "px";
       return;
     }
     // Narrow screens: the compact strip sits just above the word, pointing

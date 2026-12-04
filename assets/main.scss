@@ -2901,7 +2901,9 @@ html[data-design='quiet'] {
     }
   }
   .qilinked .qi-tony {
-    text-decoration: underline;
+    // Longhand only: the `text-decoration` shorthand would reset the shared
+    // light-grey idle color above back to currentColor.
+    text-decoration-line: underline;
     text-decoration-thickness: 1px;
   }
   .qilinked a:focus-visible,
