@@ -4,6 +4,8 @@ title: How we built teleoperation for a robot in orbit
 tags: essay dev
 published: true
 excerpt: <p>We built the full teleoperation loop for a robot arm in a LEO satellite, and we measured it on the links it has to survive.</p>
+canonical_url: https://tarsdiscovery.com/blog/space-link-protocol
+sitemap: false
 ---
 *Originally published on the [Tars Discovery blog](https://tarsdiscovery.com/blog/space-link-protocol). Cross-posted here with the same text and figures.*
 
