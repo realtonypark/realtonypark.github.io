@@ -2858,15 +2858,13 @@ html[data-design='quiet'] {
 }
 
 @media (max-width: 768px) {
+  .tinkering-banner { display: none; }
+
   html[data-design='quiet'] {
     .site-header { padding-top: 48px; }
     .post-header { margin-top: 36px; }
     .site-footer { padding-bottom: 64px; }
   }
-}
-
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-  .tinkering-banner { display: none; }
 }
 
 // Phone layout on the same 600px vocabulary as the rest of the file: compact
