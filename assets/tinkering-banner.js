@@ -872,13 +872,14 @@ function bulb(paint, tilt, intensity) {
     line('M-38 -111 Q-38 -132 -24 -142 M-25 -138 L-22 -140', '#fff5c89d', 2.4);
     line('M-35 -105 L-35 -46 M38 -108 L38 -45', '#ffdf9ebc', 1.3);
 
-    wash(...filament, 47, '#ff9f26', intensity * 0.96);
-    wash(5, -73, 29, '#ffdc83', intensity * 0.91);
+    wash(...filament, 54, '#ff941c', intensity);
+    wash(...filament, 34, '#ffca5c', intensity);
+    wash(...filament, 20, '#fff5c9', intensity);
     ctx.save();
-    ctx.shadowColor = '#ff951e';
-    ctx.shadowBlur = 17;
+    ctx.shadowColor = '#ffbf44';
+    ctx.shadowBlur = 21;
     line('M-3 -110 V-101 L10 -96 -6 -90 10 -84 -6 -78 10 -73 -6 -67 10 -61 -5 -55 9 -49 V-42',
-      intensity > 0.65 ? '#fffdbf' : '#ffcd74', 2.25);
+      '#fffef3', 2.9);
     ctx.restore();
     line('M-5 -111 L-5 -100 M9 -43 L9 -35', '#fff3ae', 1.6);
   });
@@ -975,11 +976,12 @@ function writer(paint, fabric, pose) {
 
 function shadeRoom(paint, x, y) {
   const { ctx } = paint;
-  const shadow = ctx.createRadialGradient(x, y, 25, x, y, 485);
+  const shadow = ctx.createRadialGradient(x, y, 0, x, y, 540);
   shadow.addColorStop(0, '#20170e00');
-  shadow.addColorStop(0.29, '#19120c12');
-  shadow.addColorStop(0.63, '#110e1260');
-  shadow.addColorStop(1, '#090a0cb5');
+  shadow.addColorStop(0.2, '#19120c0d');
+  shadow.addColorStop(0.48, '#15101455');
+  shadow.addColorStop(0.76, '#0e0c10a1');
+  shadow.addColorStop(1, '#09090bd4');
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
   ctx.fillStyle = shadow;
@@ -988,11 +990,17 @@ function shadeRoom(paint, x, y) {
 }
 
 function edgeFade(paint) {
-  const { ctx, gradient } = paint;
-  ctx.fillStyle = gradient([0, 0], [0, height], [
-    [0, '#08090c00'], [0.84, '#08090c00'], [0.95, '#08090c59'], [1, '#08090cb8'],
-  ]);
-  ctx.fillRect(0, 0, width, height);
+  const { ctx } = paint;
+  ctx.save();
+  ctx.scale(width, height);
+  const vignette = ctx.createRadialGradient(0.52, 0.44, 0.13, 0.52, 0.44, 0.76);
+  vignette.addColorStop(0, '#04040600');
+  vignette.addColorStop(0.38, '#04040620');
+  vignette.addColorStop(0.75, '#040406a3');
+  vignette.addColorStop(1, '#040406e6');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, 1, 1);
+  ctx.restore();
 }
 
 function writerAction(seconds) {
@@ -1108,7 +1116,7 @@ function prepareScene(canvas, photo) {
     const lightX = bulbSocket[0] + writerOffset + u * cos - v * sin;
     const lightY = bulbSocket[1] + u * sin + v * cos;
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
-    art.wash(lightX, lightY, 230, '#d07826', 0.24 * pose.light);
+    art.wash(lightX, lightY, 242, '#dc7623', 0.35 * pose.light);
     if (animate) shootingStar(art, seconds);
     placed(art, [labBase[0] + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
@@ -1138,7 +1146,7 @@ function prepareScene(canvas, photo) {
     });
     shadeRoom(room, lightX, lightY);
     art.ctx.drawImage(room.ctx.canvas, 0, 0, width, height);
-    art.wash(lightX, lightY, 77, '#ffc46b', 0.28 * pose.light);
+    art.wash(lightX, lightY, 94, '#ffc46b', 0.39 * pose.light);
     placed(art, [writerOffset, 0], 1, bulb, pose.tilt, pose.light);
     edgeFade(art);
   };
