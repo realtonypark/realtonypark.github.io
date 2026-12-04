@@ -1364,6 +1364,62 @@ for (const button of objects) {
   });
   button.addEventListener('click', () => openDetail(button));
 }
+
+// The phone banner's down-arrow glides to the homepage instead of jumping.
+const nextLink = figure.querySelector('.tinkering-next');
+let scrollAnimation = 0;
+
+function stopScrollGlide() {
+  if (scrollAnimation) cancelAnimationFrame(scrollAnimation);
+  scrollAnimation = 0;
+  window.removeEventListener('wheel', stopScrollGlide);
+  window.removeEventListener('touchstart', stopScrollGlide);
+  window.removeEventListener('keydown', cancelGlideOnScrollKeys);
+}
+
+function cancelGlideOnScrollKeys(event) {
+  if ([' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    stopScrollGlide();
+  }
+}
+
+nextLink?.addEventListener('click', (event) => {
+  // Honor reduced motion: keep the instant fragment jump.
+  if (motion.matches) return;
+  // Leave modified and non-primary clicks to the anchor (open in new tab).
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  stopScrollGlide();
+  const from = window.scrollY;
+  const to = home.getBoundingClientRect().top + from;
+  const start = performance.now();
+  const glideMs = 1400;
+  const glide = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  // A swipe, tap, wheel, or scroll key mid-glide hands control back.
+  window.addEventListener('wheel', stopScrollGlide, { passive: true });
+  window.addEventListener('touchstart', stopScrollGlide, { passive: true });
+  window.addEventListener('keydown', cancelGlideOnScrollKeys);
+  let lastY = from;
+  const step = (now) => {
+    const progress = Math.min((now - start) / glideMs, 1);
+    // Abort if the reader scrolled by another path (scrollbar drag, etc.).
+    if (Math.abs(window.scrollY - lastY) > 2) {
+      stopScrollGlide();
+      return;
+    }
+    window.scrollTo(0, from + (to - from) * glide(progress));
+    lastY = window.scrollY;
+    if (progress < 1) {
+      scrollAnimation = requestAnimationFrame(step);
+    } else {
+      stopScrollGlide();
+      history.replaceState(null, '', '#home-index');
+      home.focus({ preventScroll: true });
+    }
+  };
+  scrollAnimation = requestAnimationFrame(step);
+});
 detail.addEventListener('click', (event) => {
   if (event.target === detail) detail.close();
 });

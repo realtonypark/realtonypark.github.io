@@ -2406,6 +2406,7 @@ html[data-design='quiet'] {
       color: #f5ecdf;
       font: 27px/1 system-ui, sans-serif;
       text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     figcaption {
@@ -2418,6 +2419,10 @@ html[data-design='quiet'] {
 
       .tinkering-credit { display: none; }
     }
+
+    // Touch devices show the "+" badges persistently; on the full-screen
+    // phone banner they clutter the art, so hide them (objects stay tappable).
+    .tinkering-object::after { display: none; }
 
     .tinkering-next:focus-visible { outline: 2px solid #fff0be; }
 
@@ -2435,6 +2440,11 @@ html[data-design='quiet'] {
       }
     }
   }
+
+  // The phone banner's down-arrow targets the header (tabindex="-1"). It is
+  // a programmatic scroll target only, so never paint the default focus ring
+  // that Mobile Safari draws around the whole header on fragment jumps.
+  #home-index:focus { outline: none; }
 
   .tinkering-object {
     position: absolute;
