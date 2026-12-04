@@ -2,6 +2,7 @@
   var blurb = document.getElementById("qi-lead");
   var main = document.querySelector("main");
   if (!blurb || !main) return;
+  var banner = main.querySelector(".tinkering-banner");
 
   // Each linked phrase: one preview panel, or two side by side.
   // img/size omitted for text-only panels; href/meta/src omitted for
@@ -138,9 +139,7 @@
     }
     var m = 14, gap = 12;
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    // Wide screens: hold the full card in the side margin, level with the
-    // word, so it never covers the text. Tars docks right; the Tony
-    // photocard docks left, at the same height.
+    // Wide screens: dock Tars to the right and Tony to the left.
     var w = WORKS[link.getAttribute("data-key")];
     var left = w.side === "left";
     var cardW = w.panels.length > 1 ? PEEK_2 : (w.panels[0].small ? PEEK_S : PEEK_1);
@@ -150,15 +149,36 @@
       : blurbRect.right + 48 + cardW + m <= vw;
     if (wide) peek.classList.remove("qp-compact");
     else peek.classList.add("qp-compact");
+    peek.style.removeProperty("--qp-photo-max-height");
     var pw = peek.offsetWidth, ph = peek.offsetHeight;
     if (wide) {
-      peek.style.left = left
-        ? (blurbRect.left - 48 - pw) + "px"
-        : (blurbRect.right + 48) + "px";
-      // Cards hang from the word's top line so the card top stays
-      // below the site header.
-      peek.style.top = Math.max(m, Math.min(r.top, vh - ph - m)) + "px";
-      return;
+      var dockX = left ? blurbRect.left - 48 - pw : blurbRect.right + 48;
+      var dockBottom = vh - m;
+      var bannerRect = banner && banner.getBoundingClientRect();
+      if (bannerRect && bannerRect.width && bannerRect.bottom > m &&
+          dockX < bannerRect.right && dockX + pw > bannerRect.left) {
+        dockBottom = Math.min(dockBottom, bannerRect.top - gap);
+      }
+      // Lift the card above the banner. If needed, trim the photo before
+      // falling back to the existing compact preview.
+      if (ph > dockBottom - m) {
+        var photo = peek.querySelector(".qp-pic:not([hidden])");
+        var photoHeight = photo ? photo.offsetHeight : 0;
+        var fitHeight = photoHeight - (ph - (dockBottom - m));
+        if (photo && fitHeight >= photoHeight / 2) {
+          peek.style.setProperty("--qp-photo-max-height", fitHeight + "px");
+          ph = peek.offsetHeight;
+        }
+      }
+      if (ph <= dockBottom - m) {
+        peek.style.left = dockX + "px";
+        peek.style.top = Math.max(m, Math.min(r.top, dockBottom - ph)) + "px";
+        return;
+      }
+      peek.style.removeProperty("--qp-photo-max-height");
+      peek.classList.add("qp-compact");
+      pw = peek.offsetWidth;
+      ph = peek.offsetHeight;
     }
     // Narrow screens: the compact strip sits just above the word, pointing
     // at it; below it only when there is no room above.
