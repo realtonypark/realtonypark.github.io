@@ -145,7 +145,7 @@ function space(paint) {
 }
 
 function shootingStar(paint, seconds) {
-  const time = (seconds - 3.2) % 16;
+  const time = (seconds - 1) % 16;
   if (time <= 0 || time >= 0.92) return;
 
   const { ctx, ellipse, gradient, line, wash } = paint;
@@ -1207,6 +1207,7 @@ function objectCloseUp(key) {
 }
 
 const hotspots = {
+  space: { bounds: [0, 0, width, height] },
   tars: {
     bounds: [labBase[0] - 47, labBase[1] - 74, 107, 133],
     clip: 'polygon(4% 51%, 39% 43%, 64% 5%, 100% 0%, 78% 53%, 78% 84%, 39% 98%, 2% 97%)',
@@ -1310,8 +1311,8 @@ function openDetail(button) {
   opener = button;
   detail.dataset.object = key;
   detailTitle.textContent = button.dataset.title || '';
-  detailTitle.hidden = key === 'writer';
-  detail.setAttribute('aria-labelledby', key === 'writer' ? 'tinkering-writer-note' : detailTitle.id);
+  detailTitle.hidden = key === 'space';
+  detail.setAttribute('aria-labelledby', key === 'space' ? content.id : detailTitle.id);
   detailBody.replaceChildren(content);
   detail.showModal();
   syncPlayback();
@@ -1319,7 +1320,7 @@ function openDetail(button) {
     // Show the framed photo immediately, then upgrade it for a high-density display.
     content.decode().then(() => { content.srcset = content.dataset.srcset; }).catch(() => {});
   }
-  if (!motion.matches) {
+  if (!motion.matches && key !== 'space') {
     const destination = detail.getBoundingClientRect();
     const x = origin.x + origin.width / 2 - destination.x - destination.width / 2;
     const y = origin.y + origin.height / 2 - destination.y - destination.height / 2;
@@ -1333,7 +1334,7 @@ function openDetail(button) {
 
 for (const button of objects) {
   button.addEventListener('pointermove', (event) => {
-    if (motion.matches || event.pointerType !== 'mouse') return;
+    if (button.dataset.object === 'space' || motion.matches || event.pointerType !== 'mouse') return;
     const bounds = button.getBoundingClientRect();
     const across = clamp((event.clientX - bounds.left) / bounds.width);
     button.style.setProperty('--tinkering-glare', `${(1 - across) * 100}%`);

@@ -3,13 +3,14 @@
   var main = document.querySelector("main");
   if (!blurb || !main) return;
   var banner = main.querySelector(".tinkering-banner");
+  var portrait = document.getElementById("tinkering-writer-template").content.firstElementChild;
 
   // Each linked phrase: one preview panel, or two side by side.
   // img/size omitted for text-only panels; href/meta/src omitted for
   // plain (non-link) panels like the Tony photocard.
   var WORKS = {
     tony: { h: 30, side: "left", panels: [
-      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [320, 481], small: true }
+      { title: {{ site.author.name | jsonify }}, img: portrait.getAttribute("src"), size: [portrait.width, portrait.height], small: true }
     ] },
     tars: { h: 220, panels: [
       { title: "Tars Discovery", meta: "Space-native robots", img: "/assets/astronaut.webp", size: [2216, 1660], href: "https://tarsdiscovery.com", src: "Website" }

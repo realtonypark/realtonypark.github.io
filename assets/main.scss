@@ -2425,6 +2425,14 @@ html[data-design='quiet'] {
     &[data-object='tars']::after { right: 26%; bottom: 14%; }
     @media (hover: none) { &::after { opacity: 0.86; } }
     @media (prefers-reduced-motion: reduce) { &, &::before { transition: none; } }
+
+    &[data-object='space'] {
+      border-radius: 5px;
+      cursor: pointer;
+      &::before { display: none; }
+      &::after { top: 12px; right: 12px; bottom: auto; }
+      &:hover, &:focus-visible { background: transparent; box-shadow: none; }
+    }
   }
 
   .tinkering-detail {
@@ -2444,6 +2452,7 @@ html[data-design='quiet'] {
     &[data-object='photo'] { width: min(92vw, 1080px); }
     &[data-object='writing'] { width: min(92vw, 680px); }
     &[data-object='tars'] { width: min(92vw, 540px); }
+    &[data-object='writer'] { width: min(92vw, 364px); }
 
     .tinkering-detail-mat {
       display: flex;
@@ -2483,9 +2492,9 @@ html[data-design='quiet'] {
       margin: 0 0 12px;
     }
 
-    &[data-object='writer'] .tinkering-detail-bar { justify-content: flex-end; }
+    &[data-object='space'] .tinkering-detail-bar { justify-content: flex-end; }
 
-    #tinkering-writer-note {
+    #tinkering-space-note {
       margin: 0;
       padding: clamp(36px, 8vw, 82px) 16px;
       border-radius: 3px;
