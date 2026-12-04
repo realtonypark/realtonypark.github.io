@@ -41,7 +41,7 @@ const pileTop = deskPoint(130, 91, 8);
 const paperFeed = machinePoint(29, 25, 32);
 const frameBase = deskPoint(595, 65);
 const photoFrame = { width: 158, height: 91, lean: 0.14, thickness: 5 };
-const latteBase = deskPoint(115, 45);
+const latteBase = deskPoint(133, 45);
 const vaseBase = deskPoint(743, 155);
 const labBase = [293, 121];
 
@@ -145,7 +145,7 @@ function space(paint) {
 }
 
 function shootingStar(paint, seconds) {
-  const time = (seconds - 3.7) % 16;
+  const time = (seconds - 3.2) % 16;
   if (time <= 0 || time >= 0.92) return;
 
   const { ctx, ellipse, gradient, line, wash } = paint;
@@ -872,14 +872,14 @@ function bulb(paint, tilt, intensity) {
     line('M-38 -111 Q-38 -132 -24 -142 M-25 -138 L-22 -140', '#fff5c89d', 2.4);
     line('M-35 -105 L-35 -46 M38 -108 L38 -45', '#ffdf9ebc', 1.3);
 
-    wash(...filament, 54, '#ff941c', intensity);
-    wash(...filament, 34, '#ffca5c', intensity);
-    wash(...filament, 20, '#fff5c9', intensity);
+    wash(...filament, 50, '#ff9a21', intensity);
+    wash(...filament, 32, '#ffd575', intensity);
+    wash(...filament, 17, '#fff5c9', intensity * 0.74);
     ctx.save();
     ctx.shadowColor = '#ffbf44';
-    ctx.shadowBlur = 21;
+    ctx.shadowBlur = 19;
     line('M-3 -110 V-101 L10 -96 -6 -90 10 -84 -6 -78 10 -73 -6 -67 10 -61 -5 -55 9 -49 V-42',
-      '#fffef3', 2.9);
+      '#fffce1', 2.6);
     ctx.restore();
     line('M-5 -111 L-5 -100 M9 -43 L9 -35', '#fff3ae', 1.6);
   });
@@ -976,12 +976,12 @@ function writer(paint, fabric, pose) {
 
 function shadeRoom(paint, x, y) {
   const { ctx } = paint;
-  const shadow = ctx.createRadialGradient(x, y, 0, x, y, 540);
+  const shadow = ctx.createRadialGradient(x, y, 12, x, y, 512);
   shadow.addColorStop(0, '#20170e00');
-  shadow.addColorStop(0.2, '#19120c0d');
-  shadow.addColorStop(0.48, '#15101455');
-  shadow.addColorStop(0.76, '#0e0c10a1');
-  shadow.addColorStop(1, '#09090bd4');
+  shadow.addColorStop(0.2, '#19120c0a');
+  shadow.addColorStop(0.48, '#15101443');
+  shadow.addColorStop(0.76, '#0e0c108c');
+  shadow.addColorStop(1, '#09090bc5');
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
   ctx.fillStyle = shadow;
@@ -995,9 +995,9 @@ function edgeFade(paint) {
   ctx.scale(width, height);
   const vignette = ctx.createRadialGradient(0.52, 0.44, 0.13, 0.52, 0.44, 0.76);
   vignette.addColorStop(0, '#04040600');
-  vignette.addColorStop(0.38, '#04040620');
-  vignette.addColorStop(0.75, '#040406a3');
-  vignette.addColorStop(1, '#040406e6');
+  vignette.addColorStop(0.38, '#04040614');
+  vignette.addColorStop(0.75, '#04040674');
+  vignette.addColorStop(1, '#040406b8');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, 1, 1);
   ctx.restore();
@@ -1116,7 +1116,7 @@ function prepareScene(canvas, photo) {
     const lightX = bulbSocket[0] + writerOffset + u * cos - v * sin;
     const lightY = bulbSocket[1] + u * sin + v * cos;
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
-    art.wash(lightX, lightY, 242, '#dc7623', 0.35 * pose.light);
+    art.wash(lightX, lightY, 236, '#d67823', 0.3 * pose.light);
     if (animate) shootingStar(art, seconds);
     placed(art, [labBase[0] + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
@@ -1146,7 +1146,7 @@ function prepareScene(canvas, photo) {
     });
     shadeRoom(room, lightX, lightY);
     art.ctx.drawImage(room.ctx.canvas, 0, 0, width, height);
-    art.wash(lightX, lightY, 94, '#ffc46b', 0.39 * pose.light);
+    art.wash(lightX, lightY, 86, '#ffc46b', 0.33 * pose.light);
     placed(art, [writerOffset, 0], 1, bulb, pose.tilt, pose.light);
     edgeFade(art);
   };
