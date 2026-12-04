@@ -5,6 +5,8 @@ const deskDepth = 188;
 const tabletopDepth = [0.78, 0.596];
 const deskSlope = -0.164;
 const writerOffset = -54;
+const bulbSocket = [741, 281];
+const filament = [5, -76];
 const stillLifeScale = 1.05;
 const paperWidth = 76;
 const paperLength = 90;
@@ -118,7 +120,7 @@ function brush(ctx) {
 function space(paint) {
   const { ctx, gradient, wash, ellipse } = paint;
   ctx.fillStyle = gradient([40, 0], [1010, height], [
-    [0, '#080e1b'], [0.45, '#171a2e'], [0.72, '#101423'], [1, '#090b14'],
+    [0, '#090a0d'], [0.45, '#111116'], [0.72, '#0d0e12'], [1, '#08090c'],
   ]);
   ctx.fillRect(0, 0, width, height);
 
@@ -126,8 +128,7 @@ function space(paint) {
   ctx.translate(621, 245);
   ctx.rotate(-0.27);
   ctx.scale(1, 0.28);
-  wash(0, 0, 710, '#655578', 0.24);
-  wash(-243, -75, 430, '#536686', 0.24);
+  wash(0, 0, 710, '#3e3942', 0.14);
   ctx.restore();
 
   const rand = random(270);
@@ -214,9 +215,9 @@ function wood(paint, corners, colors, seed, grainCount) {
 
 function desk(paint) {
   const { ctx, clipped, fill, line, ellipse, gradient, wash } = paint;
-  const walnut = [[0, '#432418'], [0.48, '#763a22'], [0.77, '#66361e'], [1, '#421d12']];
-  const dark = [[0, '#331d16'], [0.56, '#5d3424'], [1, '#3d2418']];
-  const top = [[0, '#542c1d'], [0.36, '#783617'], [0.66, '#a55125'], [1, '#743517']];
+  const walnut = [[0, '#382017'], [0.48, '#66331d'], [0.77, '#542c1b'], [1, '#361911']];
+  const dark = [[0, '#241713'], [0.56, '#47291c'], [1, '#301c14']];
+  const top = [[0, '#542c1d'], [0.36, '#783617'], [0.66, '#b9612a'], [1, '#743517']];
 
   const cabinetFront = deskDepth - 10;
   const pedestalHeight = 164;
@@ -249,9 +250,10 @@ function desk(paint) {
   wood(paint, corners, top, 31, 2830);
   clipped(polygon(...corners), () => {
     ctx.save();
-    ctx.translate(688, 281);
+    ctx.translate(bulbSocket[0] + writerOffset, bulbSocket[1] + 7);
     ctx.scale(1, 0.38);
-    wash(0, 0, 320, '#ef931c', 0.27);
+    ctx.globalCompositeOperation = 'screen';
+    wash(0, 0, 290, '#f37d28', 0.32);
     ctx.restore();
   });
 
@@ -840,11 +842,9 @@ function chair(paint, front = false) {
 function bulb(paint, tilt, intensity) {
   const { ctx, fill, line, ellipse, gradient, wash, clipped } = paint;
   ctx.save();
-  ctx.translate(741, 281);
+  ctx.translate(...bulbSocket);
   ctx.rotate(tilt);
 
-  wash(8, -62, 119, '#ffb54e', 0.40 + intensity * 0.20);
-  wash(16, -56, 75, '#fff2ab', 0.29 * intensity);
   const shade = 'M-39 -28 L-41 -108 C-41 -133 -24 -152 1 -153 C27 -154 43 -135 43 -111 L42 -29 Q3 -11 -39 -28Z';
   fill(shade, gradient([-45, -89], [47, -77], [
     [0, '#774424'], [0.1, '#b37332'], [0.23, '#d28d46'], [0.37, '#93541e'],
@@ -872,7 +872,7 @@ function bulb(paint, tilt, intensity) {
     line('M-38 -111 Q-38 -132 -24 -142 M-25 -138 L-22 -140', '#fff5c89d', 2.4);
     line('M-35 -105 L-35 -46 M38 -108 L38 -45', '#ffdf9ebc', 1.3);
 
-    wash(5, -76, 47, '#ff9f26', intensity * 0.96);
+    wash(...filament, 47, '#ff9f26', intensity * 0.96);
     wash(5, -73, 29, '#ffdc83', intensity * 0.91);
     ctx.save();
     ctx.shadowColor = '#ff951e';
@@ -971,13 +971,26 @@ function writer(paint, fabric, pose) {
   line('M710 313 Q743 301 751 318', '#dfbc807d', 1.2);
 
   glove(paint, handX, handY, cuffAngle, pose.holding, pose.leftPress);
-  bulb(paint, pose.tilt, pose.light);
+}
+
+function shadeRoom(paint, x, y) {
+  const { ctx } = paint;
+  const shadow = ctx.createRadialGradient(x, y, 25, x, y, 485);
+  shadow.addColorStop(0, '#20170e00');
+  shadow.addColorStop(0.29, '#19120c12');
+  shadow.addColorStop(0.63, '#110e1260');
+  shadow.addColorStop(1, '#090a0cb5');
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.fillStyle = shadow;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
 }
 
 function edgeFade(paint) {
   const { ctx, gradient } = paint;
   ctx.fillStyle = gradient([0, 0], [0, height], [
-    [0, '#090b1400'], [0.86, '#090b1400'], [0.95, '#090b1451'], [1, '#090b14ad'],
+    [0, '#08090c00'], [0.84, '#08090c00'], [0.95, '#08090c59'], [1, '#08090cb8'],
   ]);
   ctx.fillRect(0, 0, width, height);
 }
@@ -1065,6 +1078,7 @@ function prepareScene(canvas, photo) {
   const scale = canvas.width / width;
   const background = layer(width, height, scale);
   const foreground = layer(width, height, scale);
+  const room = layer(width, height, scale);
   const art = brush(canvas.getContext('2d'));
   art.ctx.scale(scale, canvas.height / height);
 
@@ -1074,43 +1088,58 @@ function prepareScene(canvas, photo) {
   placed(foreground, latteBase, 1, icedLatte);
   pictureFrame(foreground, photo);
   typewriter(foreground);
-  const fabric = twill(art.ctx);
+  const fabric = twill(room.ctx);
   const flowers = prepareBouquet(scale);
   const lab = layer(124, 153, scale);
+  lab.ctx.save();
   lab.ctx.translate(54, 85);
   freeFlier(lab);
+  lab.ctx.restore();
+  lab.ctx.globalCompositeOperation = 'source-atop';
+  lab.ctx.fillStyle = '#0b0d143d';
+  lab.ctx.fillRect(0, 0, 124, 153);
 
   return (seconds, animate = true) => {
     const pose = writerAction(seconds % duration);
     const breeze = Math.sin(seconds * 0.88) * 0.63 + Math.sin(seconds * 1.57 - 0.9) * 0.34;
+    const cos = Math.cos(pose.tilt);
+    const sin = Math.sin(pose.tilt);
+    const [u, v] = filament;
+    const lightX = bulbSocket[0] + writerOffset + u * cos - v * sin;
+    const lightY = bulbSocket[1] + u * sin + v * cos;
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
+    art.wash(lightX, lightY, 230, '#d07826', 0.24 * pose.light);
     if (animate) shootingStar(art, seconds);
     placed(art, [labBase[0] + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
       paint.ctx.drawImage(lab.ctx.canvas, -54, -85, 124, 153);
     });
-    art.ctx.drawImage(foreground.ctx.canvas, 0, 0, width, height);
-    placed(art, vaseBase, stillLifeScale, flowers, seconds, breeze);
-    drawKeyboard(art, pose.pressed);
+    room.ctx.clearRect(0, 0, width, height);
+    room.ctx.drawImage(foreground.ctx.canvas, 0, 0, width, height);
+    placed(room, vaseBase, stillLifeScale, flowers, seconds, breeze);
+    drawKeyboard(room, pose.pressed);
     if (pose.inCarriage && pose.length > 0) {
-      paper(art, pose.threaded, paperUpright, pose.length, pose.ink);
+      paper(room, pose.threaded, paperUpright, pose.length, pose.ink);
     }
-    carriage(art, pose.slide, pose.lever);
+    carriage(room, pose.slide, pose.lever);
     if (pose.carrying) {
       const [x, y] = between(machinePoint(28, 76), deskPoint(171, 142), pose.across);
-      art.ctx.save();
-      art.ctx.globalAlpha = (1 - pose.lower) * 0.48;
-      art.ellipse(x, y, 35, 8, '#3f251e65', deskSlope);
-      art.ctx.restore();
-      paper(art, pose.carryOrigin, pose.down, paperLength, typingLine.length,
+      room.ctx.save();
+      room.ctx.globalAlpha = (1 - pose.lower) * 0.48;
+      room.ellipse(x, y, 35, 8, '#3f251e65', deskSlope);
+      room.ctx.restore();
+      paper(room, pose.carryOrigin, pose.down, paperLength, typingLine.length,
         (1 - pose.lower) * Math.sin(pose.across * Math.PI) * 7);
     }
-    art.ctx.save();
-    art.ctx.translate(writerOffset, 0);
-    chair(art);
-    writer(art, fabric, pose);
-    chair(art, true);
-    art.ctx.restore();
+    placed(room, [writerOffset, 0], 1, (paint) => {
+      chair(paint);
+      writer(paint, fabric, pose);
+      chair(paint, true);
+    });
+    shadeRoom(room, lightX, lightY);
+    art.ctx.drawImage(room.ctx.canvas, 0, 0, width, height);
+    art.wash(lightX, lightY, 77, '#ffc46b', 0.28 * pose.light);
+    placed(art, [writerOffset, 0], 1, bulb, pose.tilt, pose.light);
     edgeFade(art);
   };
 }
