@@ -70,17 +70,20 @@ function random(seed) {
 }
 
 function brush(ctx) {
+  // Every stroke in the scene wants round caps; set once instead of per line.
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const shape = (path) => (path instanceof Path2D ? path : new Path2D(path));
+
   function fill(path, color) {
     ctx.fillStyle = color;
-    ctx.fill(new Path2D(path));
+    ctx.fill(shape(path));
   }
 
   function line(path, color, weight = 1) {
     ctx.strokeStyle = color;
     ctx.lineWidth = weight;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(path));
+    ctx.stroke(shape(path));
   }
 
   function ellipse(x, y, rx, ry, color, angle = 0) {
@@ -109,7 +112,7 @@ function brush(ctx) {
 
   function clipped(path, draw) {
     ctx.save();
-    ctx.clip(new Path2D(path));
+    ctx.clip(shape(path));
     draw();
     ctx.restore();
   }
@@ -179,6 +182,20 @@ function placed(paint, origin, scale, draw, ...args) {
   draw(paint, ...args);
   ctx.restore();
 }
+
+// Caches a static region once, then blits it 1:1 each frame. Regions are in
+// room coordinates (after placed() shifts); edges must land on whole device
+// pixels at scales 1 and 1.5 (desktop/mobile), or the blit would resample.
+function sprite(scale, region, draw) {
+  const [x, y, w, h] = region;
+  const part = layer(w, h, scale);
+  part.ctx.translate(-x, -y);
+  draw(part);
+  return part.ctx.canvas;
+}
+const idleKeys = [510, 260, 190, 96];
+const noKeysPressed = new Map();
+const torsoRegion = [584, 258, 234, 284];
 
 function wood(paint, corners, colors, seed, grainCount) {
   const { ctx, fill, line, gradient, clipped } = paint;
@@ -350,6 +367,14 @@ const bouquetStems = [
   [11, -147, '#687e4e'], [25, -119, '#567b3d'], [43, -94, '#436e43'],
   [-43, -66, '#647d45'], [-16, -82, '#557a42'], [18, -78, '#5f8646'],
 ];
+// Stem curves never change (the breeze only rotates the context), so parse
+// each path once and pre-split the body/sprig membership test.
+const stemCurves = bouquetStems.map(([x, y]) =>
+  new Path2D(`M${x * 0.044},-61 Q${x * 0.34},${mix(-61, y, 0.58)} ${x},${y}`));
+const bodyStems = [];
+const sprigStems = [];
+bouquetStems.forEach(([x, y], index) =>
+  (x > 0 && y <= -113 ? sprigStems : bodyStems).push(index));
 
 function prepareBouquet(scale) {
   const body = layer(156, 169, scale);
@@ -433,20 +458,17 @@ function prepareBouquet(scale) {
     const ctx = paint.ctx;
     paint.ellipse(8, 4, 33, 6.5, '#31180775', deskSlope);
     paint.ellipse(4, 4, 14, 2.5, '#f5e4b66b', deskSlope);
-    for (const [part, high, angle] of [
-      [body, false, breeze * 0.026],
-      [sprig, true, breeze * 0.035 + Math.sin(seconds * 1.73 - 0.8) * 0.012],
+    for (const [part, stems, angle] of [
+      [body, bodyStems, breeze * 0.026],
+      [sprig, sprigStems, breeze * 0.035 + Math.sin(seconds * 1.73 - 0.8) * 0.012],
     ]) {
       ctx.save();
       ctx.translate(0, -61);
       ctx.rotate(angle);
       ctx.translate(0, 61);
-      for (const stem of bouquetStems) {
-        if (tall(stem) !== high) continue;
-        const [x, y, color] = stem;
-        const curve = `M${x * 0.044},-61 Q${x * 0.34},${mix(-61, y, 0.58)} ${x},${y}`;
-        paint.line(curve, '#37472a8c', 2.45);
-        paint.line(curve, color, 1.25);
+      for (const index of stems) {
+        paint.line(stemCurves[index], '#37472a8c', 2.45);
+        paint.line(stemCurves[index], bouquetStems[index][2], 1.25);
       }
       ctx.drawImage(part.ctx.canvas, -78, -169, 156, 169);
       ctx.restore();
@@ -839,13 +861,25 @@ function chair(paint, front = false) {
   line('M873 448 L865 519 M833 465 L826 529', '#bd885ca8', 1.6);
 }
 
+// The bulb texture is seeded, so replay the RNG once and reuse the marks.
+const bulbMarks = (() => {
+  const rand = random(69);
+  const marks = [];
+  for (let i = 0; i < 105; i++) {
+    marks.push([-44 + rand() * 90, -153 + rand() * 57, 2 + rand() * 11,
+      -1 - rand() * 4, i % 2 ? '#fff3c825' : '#28180a24', 0.6 + rand()]);
+  }
+  return marks;
+})();
+const bulbShade = new Path2D('M-39 -28 L-41 -108 C-41 -133 -24 -152 1 -153 C27 -154 43 -135 43 -111 L42 -29 Q3 -11 -39 -28Z');
+
 function bulb(paint, tilt, intensity) {
   const { ctx, fill, line, ellipse, gradient, wash, clipped } = paint;
   ctx.save();
   ctx.translate(...bulbSocket);
   ctx.rotate(tilt);
 
-  const shade = 'M-39 -28 L-41 -108 C-41 -133 -24 -152 1 -153 C27 -154 43 -135 43 -111 L42 -29 Q3 -11 -39 -28Z';
+  const shade = bulbShade;
   fill(shade, gradient([-45, -89], [47, -77], [
     [0, '#774424'], [0.1, '#b37332'], [0.23, '#d28d46'], [0.37, '#93541e'],
     [0.52, '#d28d3b'], [0.76, '#b27331'], [0.92, '#8b4b1e'], [1, '#663917'],
@@ -854,12 +888,8 @@ function bulb(paint, tilt, intensity) {
     fill('M-45 -147 H46 V-15 H-45Z', gradient([0, -154], [0, -15], [
       [0, '#f7dfa17a'], [0.23, '#6b3b246e'], [0.47, '#53290f08'], [0.91, '#ffd8876e'], [1, '#fde7a3ba'],
     ]));
-    const rand = random(69);
-    for (let i = 0; i < 105; i++) {
-      const x = -44 + rand() * 90;
-      const y = -153 + rand() * 57;
-      line(`M${x},${y} q4,0 ${2 + rand() * 11},${-1 - rand() * 4}`,
-        i % 2 ? '#fff3c825' : '#28180a24', 0.6 + rand());
+    for (const [x, y, dx, dy, color, weight] of bulbMarks) {
+      line(`M${x},${y} q4,0 ${dx},${dy}`, color, weight);
     }
     fill('M-34 -111 Q4 -100 35 -112 L35 -41 Q3 -27 -33 -38Z',
       gradient([-32, -70], [38, -70], [
@@ -913,7 +943,7 @@ function glove(paint, x, y, angle, pinch, press = 0) {
   ctx.restore();
 }
 
-function writer(paint, fabric, pose) {
+function writerStatic(paint, fabric) {
   const { fill, line, ellipse, gradient } = paint;
   const trousers = 'M749 414 Q730 407 697 406 661 399 655 430 L642 523 693 539 704 461 Q766 480 813 470 L843 447Z';
   fill(trousers, gradient([676, 415], [783, 505], [
@@ -938,7 +968,10 @@ function writer(paint, fabric, pose) {
   fill('M725 289 Q750 276 778 271 Q794 274 779 283 Q749 302 725 297Z', '#513b23');
   line('M722 297 Q747 305 784 283 M723 291 Q747 279 777 271', '#c4a567b8', 1.15);
   ellipse(754, 278, 29, 12, '#b69a61', -0.22);
+}
 
+function writerArms(paint, fabric, pose) {
+  const { fill, line, gradient } = paint;
   const rightX = pose.right[0] - writerOffset;
   const rightY = pose.right[1];
   const farSleeve = `M729 325 Q708 311 ${rightX + 23},${rightY - 4}
@@ -1097,6 +1130,9 @@ function prepareScene(canvas, photo, labOffset) {
   pictureFrame(foreground, photo);
   typewriter(foreground);
   const fabric = twill(room.ctx);
+  const keyboardIdle = sprite(scale, idleKeys, (part) => drawKeyboard(part, noKeysPressed));
+  const torso = sprite(scale, torsoRegion, (part) =>
+    placed(part, [writerOffset, 0], 1, (paint) => writerStatic(paint, fabric)));
   const flowers = prepareBouquet(scale);
   const labX = labBase[0] + labOffset;
   const lab = layer(124, 153, scale);
@@ -1123,10 +1159,12 @@ function prepareScene(canvas, photo, labOffset) {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
       paint.ctx.drawImage(lab.ctx.canvas, -54, -85, 124, 153);
     });
-    room.ctx.clearRect(0, 0, width, height);
+    room.ctx.globalCompositeOperation = 'copy';
     room.ctx.drawImage(foreground.ctx.canvas, 0, 0, width, height);
+    room.ctx.globalCompositeOperation = 'source-over';
     placed(room, vaseBase, stillLifeScale, flowers, seconds, breeze);
-    drawKeyboard(room, pose.pressed);
+    if (pose.pressed.size) drawKeyboard(room, pose.pressed);
+    else room.ctx.drawImage(keyboardIdle, ...idleKeys);
     if (pose.inCarriage && pose.length > 0) {
       paper(room, pose.threaded, paperUpright, pose.length, pose.ink);
     }
@@ -1142,7 +1180,12 @@ function prepareScene(canvas, photo, labOffset) {
     }
     placed(room, [writerOffset, 0], 1, (paint) => {
       chair(paint);
-      writer(paint, fabric, pose);
+    });
+    room.ctx.drawImage(torso, ...torsoRegion);
+    placed(room, [writerOffset, 0], 1, (paint) => {
+      writerArms(paint, fabric, pose);
+    });
+    placed(room, [writerOffset, 0], 1, (paint) => {
       chair(paint, true);
     });
     shadeRoom(room, lightX, lightY);
