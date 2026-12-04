@@ -9,7 +9,7 @@
   // plain (non-link) panels like the Tony photocard.
   var WORKS = {
     tony: { h: 30, side: "left", panels: [
-      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [520, 781], small: true }
+      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [320, 481], small: true }
     ] },
     tars: { h: 220, panels: [
       { title: "Tars Discovery", meta: "Space-native robots", img: "/assets/astronaut.webp", size: [2216, 1660], href: "https://tarsdiscovery.com", src: "Website" }
@@ -96,6 +96,7 @@
         pic.style.aspectRatio = p.size.join(" / ");
         var img = el("img");
         img.alt = "";
+        img.decoding = "async";
         img.onerror = function () {
           pic.setAttribute("hidden", "");
           if (active) place(active);
