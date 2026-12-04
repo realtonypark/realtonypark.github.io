@@ -1082,7 +1082,7 @@ function writerAction(seconds) {
   };
 }
 
-function prepareScene(canvas, photo) {
+function prepareScene(canvas, photo, labOffset) {
   const scale = canvas.width / width;
   const background = layer(width, height, scale);
   const foreground = layer(width, height, scale);
@@ -1098,6 +1098,7 @@ function prepareScene(canvas, photo) {
   typewriter(foreground);
   const fabric = twill(room.ctx);
   const flowers = prepareBouquet(scale);
+  const labX = labBase[0] + labOffset;
   const lab = layer(124, 153, scale);
   lab.ctx.save();
   lab.ctx.translate(54, 85);
@@ -1118,7 +1119,7 @@ function prepareScene(canvas, photo) {
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
     art.wash(lightX, lightY, 236, '#d67823', 0.3 * pose.light);
     if (animate) shootingStar(art, seconds);
-    placed(art, [labBase[0] + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
+    placed(art, [labX + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
       paint.ctx.drawImage(lab.ctx.canvas, -54, -85, 124, 153);
     });
@@ -1237,7 +1238,11 @@ const hotspots = {
 };
 
 const banner = document.querySelector('.tinkering-banner canvas');
-const playback = document.querySelector('.tinkering-playback');
+const figure = banner.closest('figure');
+const desktopAnchor = figure.nextElementSibling;
+const home = document.getElementById('home-index');
+const desktopSize = [banner.width, banner.height];
+const mobile = matchMedia('(max-width: 768px)');
 const objects = document.querySelectorAll('.tinkering-object');
 const detail = document.getElementById('tinkering-detail');
 const detailTitle = document.getElementById('tinkering-detail-title');
@@ -1245,9 +1250,8 @@ const detailBody = detail.querySelector('.tinkering-detail-content');
 const detailCache = new Map();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let paint;
-let loading = false;
+let photo;
 let inView = false;
-let paused = false;
 let frame = 0;
 let previousTime;
 let elapsed = 0;
@@ -1266,8 +1270,7 @@ function tick(now) {
 
 function syncPlayback() {
   if (!paint) return;
-  playback.hidden = motion.matches;
-  if (inView && !document.hidden && !paused && !motion.matches && !detail.open) {
+  if (inView && !document.hidden && !motion.matches && !detail.open) {
     if (!frame) frame = requestAnimationFrame(tick);
   } else {
     if (frame) cancelAnimationFrame(frame);
@@ -1276,10 +1279,30 @@ function syncPlayback() {
   }
 }
 
+function placeBanner() {
+  // Move the existing scene so visual order and keyboard order stay aligned.
+  (mobile.matches ? home : desktopAnchor).before(figure);
+  [banner.width, banner.height] = mobile.matches ? [width, height] : desktopSize;
+  figure.hidden = false;
+  objects.forEach(positionObject);
+  if (paint) renderScene();
+}
+
+function renderScene() {
+  paint = prepareScene(banner, photo, labHorizontalOffset());
+  paint(motion.matches ? 7.25 : elapsed, !motion.matches);
+}
+
+function labHorizontalOffset() {
+  return mobile.matches ? 34 : 0;
+}
+
 function positionObject(button) {
-  const { bounds: [x, y, w, h], transform, clip } = hotspots[button.dataset.object];
+  const key = button.dataset.object;
+  const { bounds: [x, y, w, h], transform, clip } = hotspots[key];
+  const offset = key === 'tars' ? labHorizontalOffset() : 0;
   Object.assign(button.style, {
-    left: `${x / width * 100}%`,
+    left: `${(x + offset) / width * 100}%`,
     top: `${y / height * 100}%`,
     width: `${w / width * 100}%`,
     height: `${h / height * 100}%`,
@@ -1349,34 +1372,28 @@ detail.addEventListener('close', () => {
   syncPlayback();
 });
 
-playback.addEventListener('click', () => {
-  paused = !paused;
-  playback.textContent = paused ? 'Play' : 'Pause';
-  playback.setAttribute('aria-label', paused ? 'Play banner animation' : 'Pause banner animation');
-  syncPlayback();
-});
 document.addEventListener('visibilitychange', syncPlayback);
 motion.addEventListener('change', () => {
   if (paint) paint(motion.matches ? 7.25 : elapsed, !motion.matches);
   syncPlayback();
 });
 
-// A hidden phone banner or an inactive theme never fetches the photo.
+placeBanner();
+mobile.addEventListener('change', placeBanner);
+
+// Invisible banners never fetch the photo or start the animation.
 const visibility = new IntersectionObserver(async ([entry]) => {
   inView = entry.isIntersecting;
   if (!inView && detail.open && !banner.offsetWidth) detail.close();
-  if (inView && !loading) {
-    loading = true;
-    const photo = new Image();
+  if (inView && !photo) {
+    photo = new Image();
     photo.src = banner.dataset.moneyball;
     // Keep the illustration available if the photo cannot be loaded.
     await photo.decode().catch(() => {});
-    paint = prepareScene(banner, photo);
-    paint(motion.matches ? 7.25 : elapsed, !motion.matches);
+    renderScene();
     if (typeof detail.showModal === 'function') {
       for (const button of objects) {
         if (button.dataset.object === 'photo' && !photo.naturalWidth) continue;
-        positionObject(button);
         button.hidden = false;
       }
     }
