@@ -51,6 +51,8 @@
         if (panels[j].img) new Image().src = panels[j].img;
       }
     }
+    // Warm the banner photo too so the scene paints sooner once scrolled to.
+    if (banner) new Image().src = banner.querySelector("canvas").dataset.moneyball;
   }
   if ("requestIdleCallback" in window) requestIdleCallback(preload, { timeout: 4000 });
   else setTimeout(preload, 2000);
