@@ -143,6 +143,24 @@ function space(paint) {
   ctx.globalAlpha = 1;
 }
 
+function shootingStar(paint, seconds) {
+  const time = (seconds - 3.7) % 16;
+  if (time <= 0 || time >= 0.92) return;
+
+  const { ctx, ellipse, gradient, line, wash } = paint;
+  const progress = time / 0.92;
+  const head = [mix(920, 690, progress), mix(35, 91, progress)];
+  const length = ease(progress * 4);
+  const tail = [head[0] + 71 * length, head[1] - 17.3 * length];
+  const trail = gradient(tail, head, [[0, '#a9c8ff00'], [0.62, '#a9c8ff72'], [1, '#fff4d5']]);
+  ctx.save();
+  ctx.globalAlpha = ease(progress * 9) * (1 - ease((progress - 0.6) / 0.4));
+  line(`M${tail} L${head}`, trail, 1.1);
+  wash(...head, 7, '#b8d6ff', 0.44);
+  ellipse(...head, 1.3, 1.05, '#fff4d5', -0.24);
+  ctx.restore();
+}
+
 function layer(w, h, scale) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(w * scale);
@@ -572,18 +590,27 @@ function freeFlier(paint) {
   const panel = [[5, -4], [36, -11], [62, -82], [31, -75]];
   const cell = (u, v) => between(between(panel[0], panel[1], u), between(panel[3], panel[2], u), v);
   const solar = polygon(...panel);
-  line('M-1 9 L18 3 25 -8', '#384555', 4.2);
-  line('M-2 8 L16 1 23 -8', '#b3bdc0', 1.35);
-  fill(solar, gradient(panel[3], panel[1], [[0, '#293e63'], [0.42, '#283953'], [0.65, '#111e34'], [1, '#18263b']]));
+  line('M-1 9 L18 3 25 -8', '#263442', 5.2);
+  line('M-2 8 L16 1 23 -8', '#adb8bc', 1.35);
+  line('M20 -3 L24 -2 M21 -5 L25 -4', '#c09a6e', 0.65);
+  fill(polygon(panel[2], [64, -81.4], [38.2, -10.1], [36.1, -9.6], panel[1]),
+    gradient(panel[2], panel[1], [[0, '#a9b6ba'], [0.45, '#475967'], [1, '#222d39']]));
+  fill(solar, gradient(panel[3], panel[1], [
+    [0, '#425b79'], [0.29, '#283f61'], [0.52, '#1d2b47'], [0.74, '#12203b'], [1, '#1c2b46'],
+  ]));
   for (let row = 0; row < 4; row++) {
     for (let column = 0; column < 6; column++) {
       const v = row / 4;
       const u = column / 6;
       const tile = polygon(cell(u + 0.009, v + 0.01), cell(u + 0.157, v + 0.01),
         cell(u + 0.157, v + 0.237), cell(u + 0.009, v + 0.237));
-      const colors = ['#2545688c', '#3650786b', '#182c4b97', '#26375893'];
-      fill(tile, colors[(row * 7 + column * 3) % colors.length]);
+      const colors = ['#284e748c', '#48658f49', '#152c4a9a', '#26375893'];
+      fill(tile, colors[(row * row + column * 3 + row * column) % colors.length]);
       line(`M${cell(u + 0.022, v + 0.025)} L${cell(u + 0.14, v + 0.025)}`, '#8296b25e', 0.34);
+      for (const trace of [0.038, 0.075, 0.112]) {
+        line(`M${cell(u + trace, v + 0.028)} L${cell(u + trace, v + 0.219)}`, '#88a1c74b', 0.18);
+      }
+      line(`M${cell(u + 0.025, v + 0.121)} L${cell(u + 0.139, v + 0.121)}`, '#b9c8d65a', 0.21);
     }
   }
   line(solar, '#a5adb6', 1.2);
@@ -594,11 +621,18 @@ function freeFlier(paint) {
   const side = [front[1], [34, -1], [34, 40], front[2]];
   const top = [front[0], [-13, 3], side[1], front[1]];
   const chassis = polygon(...front);
-  fill(polygon([-37, 55], [0, 50], [25, 43], [27, 51], [2, 60], [-36, 63]), '#3c454a');
+  fill(polygon([-37, 55], [0, 50], [25, 43], [27, 51], [2, 60], [-36, 63]),
+    gradient([-35, 54], [25, 60], [[0, '#788389'], [0.45, '#3d4a57'], [1, '#222a31']]));
+  fill('M-34 57 L-2 53 V58 L-34 61Z M4 54 L24 47 24 49 4 56Z', '#222a33');
   line('M-36 58 L2 54 26 47 M-31 56 V62 M-14 54 V60 M3 53 V58', '#a1a391', 0.92);
-  fill(polygon(...top), gradient(top[0], top[2], [[0, '#d0cdc1'], [0.52, '#909693'], [1, '#616e75']]));
-  fill(polygon(...side), gradient(side[0], side[2], [[0, '#7f8a8d'], [0.55, '#596367'], [1, '#2d3640']]));
-  fill(chassis, gradient(front[0], front[2], [[0, '#c4c6b8'], [0.48, '#9eaaa6'], [1, '#64727c']]));
+  for (const x of [-30, -24, -18, -9]) line(`M${x},${59 - (x + 30) * 0.12} l4,-0.45`, '#656e73', 0.5);
+  fill(polygon(...top), gradient(top[0], top[2], [[0, '#dedbcb'], [0.52, '#a4aba7'], [1, '#646f78']]));
+  fill('M-33 11 L-9 4 5 3 -18 10Z', '#e7dbbe7d');
+  fill('M11 7 L22 3 30 2 19 5Z', '#7c8990');
+  fill(polygon(...side), gradient(side[0], side[2], [[0, '#819098'], [0.45, '#505d68'], [1, '#252f3b']]));
+  fill(chassis, gradient(front[0], front[2], [
+    [0, '#d4d3bf'], [0.15, '#b9c0b5'], [0.52, '#9ba9ac'], [0.79, '#82919a'], [1, '#6d7e8a'],
+  ]));
   clipped(chassis, () => {
     const rand = random(426);
     for (let i = 0; i < 127; i++) {
@@ -607,25 +641,43 @@ function freeFlier(paint) {
       line(`M${x},${y} l${0.45 + rand() * 4},-0.25`, i % 2 ? '#eeead84f' : '#43556346', 0.37);
     }
   });
+  fill('M-44 12 L3 8 1.8 11 -42 15Z', '#ece1c685');
+  fill('M-44 53 L3 48 V50 L-44 55Z', '#465461c7');
+  fill('M3 8 L5 9 5 49 3 50Z', '#404d5c');
   line(chassis, '#d1d0bf', 0.88);
   line('M3 9 L34 0 V40 L3 50 M-42 13 L2 9', '#cad1c28e', 0.68);
-  fill('M-38 20 L-3 16 V44 L-38 48Z', '#7b898b');
+  fill('M-39 19 L-2 15 -1 44 -37 49 -39 47Z', '#4b5962');
+  fill('M-38 20 L-3 16 V44 L-38 48Z', '#93a09d');
   fill('M-37 21 L-4 17 V43 L-37 47Z',
-    gradient([-37, 21], [-3, 46], [[0, '#aab4ac'], [0.48, '#8c9b9a'], [1, '#71818a']]));
-  line('M-37 21 L-4 17 V43 L-37 47Z', '#dfe0cd92', 0.62);
-  fill('M9 13 L22 9 V23 L9 27Z', '#414d57');
-  fill('M10 14 L21 10 V21 L10 24Z', '#758996');
-  for (let i = 0; i < 5; i++) line(`M11,${15 + i * 1.63} l9,-2.6`, '#263641', 0.53);
-  fill('M14 31 L29 26 V38 L14 43Z', '#52606a');
-  line('M15 32 L28 28 V37 L15 41Z', '#a5aba384', 0.66);
-  line('M28 7 l1 11 q6 2 5 8', '#c68f5e', 1.0);
+    gradient([-37, 21], [-3, 46], [[0, '#c2c9ba'], [0.48, '#929fa1'], [1, '#6c7e8b']]));
+  line('M-37 46 V21 L-4 17 M-36 47 L-4 43 V18', '#dfe0cd99', 0.62);
+  line('M-32 43 L-23 42 M-18 20 L-11 19 M-32 24 L-26 23', '#e5dfbf80', 0.35);
+  fill('M7.5 12 L22 8 24 10 V25 L9 30 7.5 27Z', '#292f38');
+  fill('M7.5 12 L22 8 23 9.3 8.3 13.2Z', '#a7afb0');
+  fill('M8.3 13 L22.6 9.3 V23.8 L8.3 27.9Z', '#596b79');
+  fill('M9.4 14.1 L21.5 10.9 V22.2 L9.4 25.7Z', '#283744');
+  for (let i = 0; i < 6; i++) {
+    const y = 15 + i * 1.51;
+    line(`M10,${y} l10.8,-2.9`, '#a2b2b6b0', 0.46);
+    line(`M10,${y + 0.48} l10.8,-2.9`, '#263541', 0.44);
+  }
+  fill('M12 32 L27 27 30 26.5 V39 L14 44 12 42Z', '#263644');
+  fill('M12 32 L27 27 V39 L12 44Z',
+    gradient([12, 32], [26, 38], [[0, '#8499a4'], [0.6, '#60727f'], [1, '#384959']]));
+  line('M13.3 33 L25.8 28.6 V38 L13.3 42.2Z', '#c1beb58c', 0.52);
+  line('M15 35 L24 32 M15 37 L22 34.7 M15 39 L20 37.3', '#272d3888', 0.33);
+  line('M29 6 l1 11 q5 1 5 7', '#292f3b', 2.25);
+  line('M29 6 l1 11 q5 1 5 7', '#b88053', 1.02);
+  line('M29 6 l1 11 q3 0.5 4 4', '#e8aa6eab', 0.45);
 
   for (const [x, y] of [[-40, 16], [-1, 12], [-40, 50], [-1, 46], [7, 11], [31, 4], [30, 38]]) {
-    ellipse(x, y, 1.15, 1.25, '#3f4b53');
+    ellipse(x + 0.16, y + 0.31, 1.51, 1.47, '#29374696');
+    ellipse(x, y, 1.17, 1.24, '#667580');
     line(`M${x - 0.52},${y + 0.44} l1.15,-0.94`, '#c4c5af', 0.38);
   }
   line('M-30 7 V-3 M-32 -3 H-28', '#9aabae', 1.17);
   ellipse(-30, -3.9, 2.25, 0.92, '#c9cec4');
+  line('M-30 6.4 V-3.6', '#e1dec9', 0.51);
   ctx.save();
   ctx.translate(-33, 29);
   ctx.rotate(-0.1);
@@ -633,9 +685,12 @@ function freeFlier(paint) {
   ctx.fillStyle = '#283a47';
   ctx.fillText('TARS', 0, 0);
   ctx.restore();
-  ellipse(-12, 34, 4.9, 4.46, '#5b6870');
-  ellipse(-12, 34, 3.85, 3.32, '#293845');
-  ellipse(-12.8, 33.1, 1.47, 0.85, '#8dabc5a6', -0.32);
+  ellipse(-11.6, 34.85, 5.4, 4.94, '#394b5a8f', -0.15);
+  ellipse(-12, 34, 5.02, 4.61, gradient([-16, 30], [-8, 38], [[0, '#c0ceca'], [0.37, '#738e9b'], [1, '#344451']]), -0.16);
+  ellipse(-12, 34, 4.03, 3.54, '#21303c', -0.16);
+  ellipse(-12, 34, 2.65, 2.33, gradient([-14, 32], [-10, 37], [[0, '#526f87'], [0.55, '#1a314d'], [1, '#162331']]), -0.15);
+  ellipse(-12.9, 33.03, 1.1, 0.43, '#acd2dbbe', -0.36);
+  ellipse(-11.2, 34.95, 0.35, 0.27, '#83a6c5b6');
   ellipse(-29, 39, 0.88, 0.81, '#d2b882');
 }
 
@@ -1025,10 +1080,11 @@ function prepareScene(canvas, photo) {
   lab.ctx.translate(54, 85);
   freeFlier(lab);
 
-  return (seconds) => {
+  return (seconds, animate = true) => {
     const pose = writerAction(seconds % duration);
     const breeze = Math.sin(seconds * 0.88) * 0.63 + Math.sin(seconds * 1.57 - 0.9) * 0.34;
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
+    if (animate) shootingStar(art, seconds);
     placed(art, [labBase[0] + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
       paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
       paint.ctx.drawImage(lab.ctx.canvas, -54, -85, 124, 153);
@@ -1263,7 +1319,7 @@ playback.addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', syncPlayback);
 motion.addEventListener('change', () => {
-  if (paint) paint(motion.matches ? 7.25 : elapsed);
+  if (paint) paint(motion.matches ? 7.25 : elapsed, !motion.matches);
   syncPlayback();
 });
 
@@ -1278,7 +1334,7 @@ const visibility = new IntersectionObserver(async ([entry]) => {
     // Keep the illustration available if the photo cannot be loaded.
     await photo.decode().catch(() => {});
     paint = prepareScene(banner, photo);
-    paint(motion.matches ? 7.25 : elapsed);
+    paint(motion.matches ? 7.25 : elapsed, !motion.matches);
     if (typeof detail.showModal === 'function') {
       for (const button of objects) {
         if (button.dataset.object === 'photo' && !photo.naturalWidth) continue;
