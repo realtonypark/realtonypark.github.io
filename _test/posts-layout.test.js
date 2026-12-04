@@ -247,3 +247,13 @@ test("quiet design shows the single-index markup and nothing else does", () => {
   assert.match(styles, /table \{\s*display: block;\s*overflow-x: auto;\s*\}/);
   assert.match(styles, /@media \(pointer: coarse\) \{\s*\.design-toggle \{ min-width: 44px; min-height: 44px; \}/);
 });
+
+test("tony photocard asset stays small", () => {
+  const buf = fs.readFileSync(path.join(root, "assets", "tony-profile.webp"));
+  assert.equal(buf.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(buf.subarray(8, 12).toString("ascii"), "WEBP");
+  assert.ok(
+    buf.length < 12 * 1024,
+    `tony-profile.webp is ${buf.length} bytes, budget is 12KB`,
+  );
+});
