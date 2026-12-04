@@ -4,8 +4,12 @@
   if (!blurb || !main) return;
 
   // Each linked phrase: one preview panel, or two side by side.
-  // img/size omitted for text-only panels.
+  // img/size omitted for text-only panels; href/meta/src omitted for
+  // plain (non-link) panels like the Tony photocard.
   var WORKS = {
+    tony: { h: 30, side: "left", panels: [
+      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [520, 781] }
+    ] },
     tars: { h: 220, panels: [
       { title: "Tars Discovery", meta: "Space-native robots", img: "/assets/astronaut.webp", size: [2216, 1660], href: "https://tarsdiscovery.com", src: "Website" }
     ] }
@@ -13,17 +17,17 @@
 
   // Every linked phrase takes its work's underline hue and describes its
   // preview to screen readers. External links open in a new tab.
-  var links = document.querySelectorAll(".single-index a[data-key]");
+  var links = document.querySelectorAll(".single-index [data-key]");
   for (var i = 0; i < links.length; i++) {
     (function (a) {
       var w = WORKS[a.getAttribute("data-key")];
       if (!w) return;
-      if (/^https?:/.test(a.getAttribute("href"))) {
+      if (/^https?:/.test(a.getAttribute("href") || "")) {
         a.target = "_blank";
         a.rel = "noopener";
       }
       var caption = w.panels.map(function (p) {
-        return p.title + ", " + p.meta;
+        return p.meta ? p.title + ", " + p.meta : p.title;
       }).join(" / ");
       a.setAttribute("aria-label", a.textContent + ": " + caption);
       a.style.setProperty("--h", w.h);
@@ -73,14 +77,18 @@
     else peek.classList.remove("qp-pair");
     while (peek.firstChild) peek.removeChild(peek.firstChild);
     panels.forEach(function (p) {
-      var a = el("a", "qp-panel");
+      // Panels without an href (the Tony photocard) render as plain
+      // spans: a photo and a name, no link.
+      var a = el(p.href ? "a" : "span", "qp-panel");
       // Preview only: keyboard users activate the word link itself, so
       // panels never join the tab order, open or closed.
       a.tabIndex = -1;
-      a.href = p.href;
-      if (/^https?:/.test(p.href)) {
-        a.target = "_blank";
-        a.rel = "noopener";
+      if (p.href) {
+        a.href = p.href;
+        if (/^https?:/.test(p.href)) {
+          a.target = "_blank";
+          a.rel = "noopener";
+        }
       }
       if (p.img) {
         var pic = el("span", "qp-pic");
@@ -96,8 +104,12 @@
         a.appendChild(pic);
       }
       a.appendChild(el("span", "qp-t", p.title));
+      if (!p.meta && !p.src) {
+        peek.appendChild(a);
+        return;
+      }
       var m = el("span", "qp-m");
-      m.appendChild(el("span", null, p.meta.replace(/ \u00b7 /g, "\u00a0\u00b7\u00a0")));
+      if (p.meta) m.appendChild(el("span", null, p.meta.replace(/ \u00b7 /g, "\u00a0\u00b7\u00a0")));
       if (p.src) {
         var src = el("span", "qp-src", p.src + " ");
         var arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -125,16 +137,23 @@
     }
     var m = 14, gap = 12;
     var vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    // Wide screens: hold the full card in the right margin, level with the
-    // word, so it never covers the text.
+    // Wide screens: hold the full card in the side margin, level with the
+    // word, so it never covers the text. Tars docks right; the Tony
+    // photocard docks left, at the same height.
     var w = WORKS[link.getAttribute("data-key")];
-    var wide = blurb.getBoundingClientRect().right + 48 +
-      (w.panels.length > 1 ? PEEK_2 : PEEK_1) + m <= vw;
+    var left = w.side === "left";
+    var cardW = w.panels.length > 1 ? PEEK_2 : PEEK_1;
+    var blurbRect = blurb.getBoundingClientRect();
+    var wide = left
+      ? blurbRect.left - 48 - cardW - m >= 0
+      : blurbRect.right + 48 + cardW + m <= vw;
     if (wide) peek.classList.remove("qp-compact");
     else peek.classList.add("qp-compact");
     var pw = peek.offsetWidth, ph = peek.offsetHeight;
     if (wide) {
-      peek.style.left = (blurb.getBoundingClientRect().right + 48) + "px";
+      peek.style.left = left
+        ? (blurbRect.left - 48 - pw) + "px"
+        : (blurbRect.right + 48) + "px";
       peek.style.top = Math.max(m, Math.min(r.top + r.height / 2 - ph / 2, vh - ph - m)) + "px";
       return;
     }
@@ -176,7 +195,7 @@
   }, true);
 
   function keyLink(target) {
-    return target.closest ? target.closest(".single-index a[data-key]") : null;
+    return target.closest ? target.closest(".single-index [data-key]") : null;
   }
 
   main.addEventListener("pointerover", function (e) {
