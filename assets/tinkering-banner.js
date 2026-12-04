@@ -1468,6 +1468,10 @@ detail.addEventListener('click', (event) => {
 });
 detail.addEventListener('close', () => {
   if (opener?.getClientRects().length) opener.focus({ preventScroll: true });
+  // Close-ups re-render deterministically in milliseconds; don't retain them.
+  // (The closed dialog keeps its DOM, so drop the nodes too, not just the map.)
+  detailCache.clear();
+  detailBody.replaceChildren();
   syncPlayback();
 });
 
