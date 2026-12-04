@@ -85,6 +85,42 @@
       }, { rootMargin: '-80px 0px -70% 0px' });
 
       Array.prototype.forEach.call(headings, function (h) { spy.observe(h); });
+
+      // Fade the ToC out while a wide element (bleed image, figure, table)
+      // passes through its gutter, instead of letting them paint over each
+      // other. 1199px matches $nav-breakpoint, where the ToC is hidden.
+      var wide = content.querySelectorAll('figure, table, .bleed, [data-toc-collision]');
+      if (wide.length) {
+        var collisionPending = null;
+        function checkCollision() {
+          collisionPending = null;
+          if (getComputedStyle(toc).display === 'none') {
+            toc.classList.remove('is-collision-hidden');
+            return;
+          }
+          var t = toc.getBoundingClientRect();
+          var expanded = { left: t.left - 28, right: t.right + 28, top: t.top - 18, bottom: t.bottom + 18 };
+          var hit = false;
+          Array.prototype.forEach.call(wide, function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom < -18 || r.top > window.innerHeight + 18) return;
+            if (r.left < expanded.right && r.right > expanded.left && r.top < expanded.bottom && r.bottom > expanded.top) hit = true;
+          });
+          toc.classList.toggle('is-collision-hidden', hit);
+        }
+        function scheduleCollisionCheck() {
+          if (collisionPending === null) collisionPending = window.requestAnimationFrame(checkCollision);
+        }
+        window.addEventListener('scroll', scheduleCollisionCheck, { passive: true });
+        window.addEventListener('resize', scheduleCollisionCheck);
+        window.addEventListener('load', scheduleCollisionCheck);
+        if ('ResizeObserver' in window) {
+          var collisionObserver = new ResizeObserver(scheduleCollisionCheck);
+          collisionObserver.observe(toc);
+          Array.prototype.forEach.call(wide, function (el) { collisionObserver.observe(el); });
+        }
+        checkCollision();
+      }
     }
   }
 
