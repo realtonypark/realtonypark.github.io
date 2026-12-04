@@ -8,7 +8,7 @@
   // plain (non-link) panels like the Tony photocard.
   var WORKS = {
     tony: { h: 30, side: "left", panels: [
-      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [520, 781] }
+      { title: "Tony (Seunghyeon) Park", img: "/assets/tony-profile.webp", size: [520, 781], small: true }
     ] },
     tars: { h: 220, panels: [
       { title: "Tars Discovery", meta: "Space-native robots", img: "/assets/astronaut.webp", size: [2216, 1660], href: "https://tarsdiscovery.com", src: "Website" }
@@ -62,7 +62,7 @@
   }
 
   var peek = document.getElementById("qpeek");
-  var PEEK_1 = 248, PEEK_2 = 340; // matches .qpeek widths in the CSS
+  var PEEK_1 = 248, PEEK_2 = 340, PEEK_S = 180; // matches .qpeek widths in the CSS
   var active = null, lastPointer = "mouse", hideTimer = 0;
 
   function el(tag, cls, text) {
@@ -78,8 +78,8 @@
     while (peek.firstChild) peek.removeChild(peek.firstChild);
     panels.forEach(function (p) {
       // Panels without an href (the Tony photocard) render as plain
-      // spans: a photo and a name, no link.
-      var a = el(p.href ? "a" : "span", "qp-panel");
+      // spans: a photo and a name, no link. Small panels render at 70%.
+      var a = el(p.href ? "a" : "span", "qp-panel" + (p.small ? " qp-small" : ""));
       // Preview only: keyboard users activate the word link itself, so
       // panels never join the tab order, open or closed.
       a.tabIndex = -1;
@@ -142,7 +142,7 @@
     // photocard docks left, at the same height.
     var w = WORKS[link.getAttribute("data-key")];
     var left = w.side === "left";
-    var cardW = w.panels.length > 1 ? PEEK_2 : PEEK_1;
+    var cardW = w.panels.length > 1 ? PEEK_2 : (w.panels[0].small ? PEEK_S : PEEK_1);
     var blurbRect = blurb.getBoundingClientRect();
     var wide = left
       ? blurbRect.left - 48 - cardW - m >= 0

@@ -204,9 +204,10 @@ test("quiet design shows the single-index markup and nothing else does", () => {
   );
   assert.match(peek, /tars: \{ h: 220, panels: \[/);
   assert.match(peek, /tony: \{ h: 30, side: "left", panels: \[/);
-  assert.match(peek, /Tony \(Seunghyeon\) Park/);
+  assert.match(peek, /Tony \(Seunghyeon\) Park.*small: true/);
+  assert.match(styles, /\.qp-panel\.qp-small \{ width: 146px; \}/);
   assert.match(peek, /side === "left"/);
-  assert.match(peek, /el\(p\.href \? "a" : "span", "qp-panel"\)/);
+  assert.match(peek, /el\(p\.href \? "a" : "span", "qp-panel" \+ \(p\.small \? " qp-small" : ""\)\)/);
   assert.doesNotMatch(peek, /invest: \{/);
   assert.match(peek, /a\.tabIndex = -1;/);
   assert.match(peek, /e\.detail !== 0 && lastPointer === "touch"/);

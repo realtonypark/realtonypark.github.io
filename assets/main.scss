@@ -2950,6 +2950,13 @@ html[data-design='quiet'] {
   // full width.
   .qpeek.qp-pair:not(.qp-compact) .qp-panel { width: 150px; }
 
+  // Small panels (the Tony photocard) render at 70% of the standard card.
+  .qp-panel.qp-small { width: 146px; }
+  .qp-small .qp-t {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
   .qp-pic {
     display: block;
     position: relative;
