@@ -2216,7 +2216,7 @@ html:not([data-design='quiet']) {
 /**
  * Quiet — reference: benji.org. "A personal website should feel like you've
  * briefly left the rest of the internet." One index page: a short bio, the
- * Moneyball photo, and every post in one list grouped by year. Inter at
+ * desk animation, and every post in one list grouped by year. Inter at
  * 14–15px, near-white ground, greys made from opacity, no nav. The site
  * title is the only way back from a post; the toggle stays so you can leave.
  * The single-index markup (bio section, year markers) ships
@@ -2339,17 +2339,25 @@ html[data-design='quiet'] {
 
   .si-motto { margin: 28px 0 0; }
 
-  .single-index .si-photo {
-    margin: 32px 0 0;
-    border-radius: 8px;
-    background: var(--box-bg);
-  }
+  .tinkering-banner {
+    width: min(75vw, 1160px);
+    margin: 32px 0 0 50%;
+    transform: translateX(-50%);
 
-  .si-caption {
-    margin: 10px 0 0;
-    font-size: 13px;
-    color: var(--muted);
-    a { color: var(--muted); &:hover { color: var(--text); } }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+      background: #eee8d8;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: color-mix(in srgb, var(--text) 63%, var(--bg));
+      a { color: inherit; &:hover { color: var(--text); } }
+    }
   }
 
   .si-section {
@@ -2841,6 +2849,10 @@ html[data-design='quiet'] {
     .post-header { margin-top: 36px; }
     .site-footer { padding-bottom: 64px; }
   }
+}
+
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .tinkering-banner { display: none; }
 }
 
 // Phone layout on the same 600px vocabulary as the rest of the file: compact
