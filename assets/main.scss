@@ -2428,7 +2428,6 @@ html[data-design='quiet'] {
 
     &[data-object='space'] {
       border-radius: 5px;
-      cursor: pointer;
       &::before { display: none; }
       &::after { top: 12px; right: 12px; bottom: auto; }
       &:hover, &:focus-visible { background: transparent; box-shadow: none; }
