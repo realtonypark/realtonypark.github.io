@@ -1,5 +1,17 @@
-const width = 1320;
+const width = 1188;
 const height = 528;
+const deskLength = 804;
+const deskDepth = 188;
+const tabletopDepth = [0.78, 0.596];
+const deskSlope = -0.164;
+const writerOffset = -54;
+const stillLifeScale = 1.05;
+const paperWidth = 76;
+const paperLength = 90;
+const paperGrip = [paperWidth - 6, 9];
+const paperUpright = [0.12, 0.94];
+const duration = 7.65;
+const keybed = { back: 42, front: 101, high: 27, low: 8 };
 
 const mix = (a, b, amount) => a + (b - a) * amount;
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -7,6 +19,29 @@ const ease = (value) => {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
 };
+const between = (a, b, amount) => [mix(a[0], b[0], amount), mix(a[1], b[1], amount)];
+const polygon = (...points) => `M${points.join(' L')}Z`;
+
+// All objects on the desk share its width, depth, and height axes.
+function deskPoint(u, v, z = 0) {
+  return [128 + u + v * tabletopDepth[0], 303 + u * deskSlope + v * tabletopDepth[1] - z];
+}
+
+function machinePoint(u, v, z = 0) {
+  return deskPoint(298 + u, 72 + v, z);
+}
+
+function paperPoint(origin, down, [u, v]) {
+  return [origin[0] + u + v * down[0], origin[1] + u * deskSlope + v * down[1]];
+}
+
+const pileTop = deskPoint(130, 91, 8);
+const paperFeed = machinePoint(29, 25, 32);
+
+function keyPoint(u, depth) {
+  const part = (depth - keybed.back) / (keybed.front - keybed.back);
+  return machinePoint(u, depth, mix(keybed.high, keybed.low, part) + 1.6);
+}
 
 function random(seed) {
   return () => {
@@ -70,9 +105,9 @@ function room(paint) {
     [0, '#e8e2d2'], [0.32, '#f4efe1'], [0.64, '#eee5cf'], [1, '#e2d6c3'],
   ]);
   ctx.fillRect(0, 0, width, height);
-  wash(766, 230, 416, '#fff5d7', 0.93);
+  wash(700, 230, 416, '#fff5d7', 0.93);
   wash(163, 390, 265, '#d9d9be', 0.65);
-  wash(1228, 325, 279, '#f8eddb', 0.85);
+  wash(1110, 325, 279, '#f8eddb', 0.85);
 
   // Let the brush marks wind around the bulb, as if the room had been painted in oils.
   const oils = ['#fffef4', '#fff9e7', '#fdf1d5', '#b6a481', '#bfb39c', '#ad9785'];
@@ -80,7 +115,7 @@ function room(paint) {
   for (let i = 0; i < 11200; i++) {
     const x = rand() * width;
     const y = rand() * height;
-    const angle = Math.atan2((y - 235) * 1.25, x - 766) + 1.48 + Math.sin(x / 157) * 0.26;
+    const angle = Math.atan2((y - 235) * 1.25, x - 700) + 1.48 + Math.sin(x / 157) * 0.26;
     const length = 12 + rand() * 62;
     const dx = Math.cos(angle) * length;
     const dy = Math.sin(angle) * length;
@@ -90,7 +125,7 @@ function room(paint) {
   ctx.globalAlpha = 1;
 
   ctx.save();
-  ctx.translate(671, 457);
+  ctx.translate(610, 457);
   ctx.scale(1, 0.2);
   wash(0, 0, 586, '#644420', 0.31);
   ctx.restore();
@@ -152,7 +187,7 @@ function willow(paint) {
 function wood(paint, corners, colors, seed, grainCount) {
   const { ctx, fill, line, gradient, clipped } = paint;
   const [backLeft, backRight, frontRight, frontLeft] = corners;
-  const outline = `M${corners.join(' L')}Z`;
+  const outline = polygon(...corners);
   fill(outline, gradient(backLeft, frontRight, colors));
   const rand = random(seed);
 
@@ -183,72 +218,114 @@ function wood(paint, corners, colors, seed, grainCount) {
 }
 
 function desk(paint) {
-  const { ctx, fill, line, ellipse, wash } = paint;
+  const { ctx, clipped, fill, line, ellipse, gradient, wash } = paint;
   const walnut = [[0, '#432418'], [0.48, '#763a22'], [0.77, '#66361e'], [1, '#421d12']];
   const dark = [[0, '#331d16'], [0.56, '#5d3424'], [1, '#3d2418']];
   const top = [[0, '#542c1d'], [0.36, '#783617'], [0.66, '#a55125'], [1, '#743517']];
 
-  wood(paint, [[913, 245], [1068, 323], [1070, 501], [919, 421]], dark, 17, 660);
-  wood(paint, [[1068, 323], [1176, 306], [1144, 465], [1070, 501]], walnut, 23, 530);
-  wood(paint, [[154, 313], [248, 417], [251, 555], [186, 499]], dark, 46, 480);
-  wood(paint, [[248, 412], [426, 377], [439, 512], [251, 555]], walnut, 9, 530);
-  line('M278 443 L411 412 418 498 281 532Z M1095 352 L1159 334 1138 451 1092 472Z',
-    '#2d120bd9', 2.7);
-  line('M281 446 L408 417 M1098 355 L1156 339', '#d17c454a', 1.3);
-  ellipse(351, 466, 5.1, 2.9, '#452515', -0.22);
-  ellipse(350, 464, 4.6, 2.3, '#dda64c', -0.22);
-  ellipse(1121, 399, 4.8, 2.8, '#482311', -0.24);
-  ellipse(1120, 397, 4.1, 2.2, '#edb859', -0.24);
+  const cabinetFront = deskDepth - 10;
+  const pedestalHeight = 164;
+  for (const [left, right, seed] of [[14, 163, 17], [deskLength - 160, deskLength - 14, 46]]) {
+    const front = (u, z) => deskPoint(u, cabinetFront, z);
+    const frontTop = front(left, -9);
+    const frontBottom = front(left, -pedestalHeight);
+    wood(paint, [deskPoint(left, 12, -9), frontTop, frontBottom,
+      deskPoint(left, 12, -pedestalHeight)], dark, seed, 570);
+    wood(paint, [frontTop, front(right, -9), front(right, -pedestalHeight), frontBottom],
+      walnut, seed + 4, 490);
+    line(`M${frontTop} L${frontBottom}`, '#b0663a73', 1.1);
 
-  wood(paint, [[149, 313], [978, 180], [1202, 301], [244, 426]], top, 31, 2830);
+    for (const [top, bottom] of [[-28, -65], [-71, -151]]) {
+      const inset = 11;
+      const outline = polygon(front(left + inset, top), front(right - inset, top),
+        front(right - inset, bottom), front(left + inset, bottom));
+      line(outline, '#2d120bbf', 1.9);
+      line(`M${front(left + inset + 1, top - 2)} L${front(right - inset - 1, top - 2)}`,
+        '#d17c4561', 0.85);
+      const [x, y] = front((left + right) / 2, top - 14);
+      ellipse(x, y + 1.8, 6, 3, '#3b2115', deskSlope);
+      ellipse(x, y, 5.3, 2.35, '#c19558', deskSlope);
+      line(`M${x - 3},${y - 1} l5,-0.8`, '#f2ce84c0', 0.7);
+    }
+  }
+
+  const corners = [deskPoint(0, 0), deskPoint(deskLength, 0),
+    deskPoint(deskLength, deskDepth), deskPoint(0, deskDepth)];
+  wood(paint, corners, top, 31, 2830);
+  clipped(polygon(...corners), () => {
+    ctx.save();
+    ctx.translate(688, 281);
+    ctx.scale(1, 0.38);
+    wash(0, 0, 320, '#ef931c', 0.27);
+    ctx.restore();
+  });
+
+  const [backLeft, , nearRight, nearLeft] = corners;
+  const apronLeft = deskPoint(0, deskDepth, -13);
+  const apronRight = deskPoint(deskLength, deskDepth, -13);
+  fill(polygon(nearLeft, nearRight, apronRight, apronLeft),
+    gradient(nearLeft, apronRight, [[0, '#66371f'], [0.52, '#96502b'], [1, '#a5582b']]));
+  fill(polygon(backLeft, nearLeft, apronLeft, deskPoint(0, 0, -13)), '#57301e');
+  line(`M${backLeft} L${nearLeft} L${nearRight}`, '#efaa678c', 1.5);
+  line(`M${apronLeft} L${apronRight}`, '#3d1909', 2);
+}
+
+function paper(paint, origin, down, length, ink, curl = 0) {
+  const { ctx, fill, line, gradient, clipped } = paint;
+  const rand = random(19);
   ctx.save();
-  ctx.translate(748, 309);
-  ctx.scale(1, 0.38);
-  wash(0, 0, 358, '#ef931c', 0.29);
+  ctx.transform(1, deskSlope, down[0], down[1], ...origin);
+  const sheet = `M0 0 H${paperWidth} Q${paperWidth + curl * 0.25},${length * 0.55} ${paperWidth},${length}
+    Q${paperWidth * 0.55},${length + curl * 2} 0,${length} Q${-curl * 0.3},${length * 0.5} 0,0Z`;
+  fill(sheet, gradient([0, 2], [paperWidth, length], [
+    [0, '#f8eac6'], [0.54, '#ecdbad'], [1, '#d8bf8d'],
+  ]));
+  clipped(sheet, () => {
+    for (let row = 0; row < 9; row++) {
+      let x = 9;
+      const y = 12 + row * 5.8;
+      for (let i = 0; i < 13; i++) {
+        const end = x + 1.15 + rand() * 3.75;
+        const coverage = clamp(ink * 117 - (row * 13 + i));
+        if (coverage > 0 && end < paperWidth - 9) {
+          ctx.globalAlpha = 0.68 * coverage;
+          line(`M${x},${y} H${end}`, '#675340', 0.62);
+        }
+        x = end + rand() * 1.9 + 0.55;
+      }
+    }
+  });
+  line(`M0 0 H${paperWidth}`, '#fff4d2', 0.7);
   ctx.restore();
-
-  fill('M244 424 L1202 298 1198 310 248 443Z',
-    paint.gradient([246, 428], [1090, 319], [[0, '#673921'], [0.5, '#98502b'], [1, '#a5582b']]));
-  fill('M149 312 L244 423 248 443 151 324Z', '#54301e');
-  line('M151 314 L245 425 1200 299', '#f4af656f', 1.8);
-  line('M249 440 L1197 309', '#3d1909', 2.3);
 }
 
 function loosePapers(paint) {
-  const { ctx, fill, line, ellipse, gradient, clipped } = paint;
-  const rand = random(19);
-  ellipse(398, 388, 65, 11, '#32180657', -0.15);
-  for (let i = 12; i >= 0; i--) {
-    const y = i * 0.9;
-    fill(`M${353 + i % 3},${340 + y} L${454 + i % 4},${333 + y} 442,${378 + y} 333,${389 + y}Z`,
-      i % 2 ? '#dac69c' : '#e9d8ad');
-    line(`M333,${389 + y} L442,${378 + y}`, '#7c624d50', 0.7);
+  const { fill, line, ellipse } = paint;
+  const [x, y] = paperPoint(pileTop, tabletopDepth, [paperWidth / 2, paperLength / 2]);
+  ellipse(x + 3, y + 8, 68, 19, '#30140650', deskSlope);
+  for (let i = 11; i >= 1; i--) {
+    const origin = [pileTop[0] + (i % 3) * 0.72, pileTop[1] + i * 0.68];
+    const corner = (u, v) => paperPoint(origin, tabletopDepth, [u, v]);
+    const frontLeft = corner(0, paperLength);
+    const frontRight = corner(paperWidth, paperLength);
+    fill(polygon(origin, corner(paperWidth, 0), frontRight, frontLeft), i % 2 ? '#d9c49d' : '#e7d4aa');
+    line(`M${frontLeft} L${frontRight}`, '#80654777', 0.46);
   }
-  const sheet = 'M350 340 L456 327 438 376 328 388Z';
-  fill(sheet, gradient([342, 346], [455, 384], [[0, '#f5e8bf'], [1, '#e2cc98']]));
-  clipped(sheet, () => {
-    ctx.globalAlpha = 0.63;
-    for (let row = 0; row < 8; row++) {
-      let x = 352 + rand() * 9;
-      const y = 354 + row * 3.6;
-      for (let i = 0; i < 11; i++) {
-        const end = x + 1.4 + rand() * 5.6;
-        line(`M${x},${y - (x - 352) * 0.109} L${end},${y - (end - 352) * 0.109}`, '#685849', 0.52);
-        x = end + rand() * 3.4 + 1.4;
-      }
-    }
-    ctx.globalAlpha = 1;
-  });
+  paper(paint, pileTop, tabletopDepth, paperLength, 1);
 }
 
 function pictureFrame(paint, photo) {
   const { ctx, fill, line, ellipse, gradient } = paint;
-  ellipse(981, 239, 95, 9, '#32190b66', -0.16);
-  fill('M1013 182 L1043 169 1062 224 1044 237 1022 230Z', '#462616');
-  line('M1043 170 L1062 224 1045 235', '#af7c45', 2.3);
+  const base = deskPoint(595, 65);
+  ellipse(base[0] + 77, base[1] - 11, 92, 8.5, '#32190b66', deskSlope);
 
   ctx.save();
-  ctx.transform(1, -0.134, 0.105, 1, 885, 155);
+  // Stand the frame on the desk with its top leaning away from the viewer.
+  ctx.transform(1, deskSlope, 0.14, 1, ...base);
+  ctx.scale(stillLifeScale, stillLifeScale);
+  ctx.translate(0, -91);
+  fill('M152 2 L158 2 163 4 163 90 158 91 152 87Z', '#4f3021');
+  line('M162 4 V88 L158 91', '#ae7648', 1.2);
   fill('M0 0 H158 V91 H0Z', gradient([0, 0], [155, 94], [
     [0, '#e2a96d'], [0.08, '#845331'], [0.32, '#422618'], [0.72, '#855134'], [1, '#4d3020'],
   ]));
@@ -275,8 +352,9 @@ function bouquet(paint) {
     [-43, -66, '#647d45'], [-16, -82, '#557a42'], [18, -78, '#5f8646'],
   ];
   ctx.save();
-  ctx.translate(1110, 279);
-  ellipse(8, 4, 33, 6.5, '#31180775', -0.14);
+  ctx.translate(...deskPoint(743, 155));
+  ctx.scale(stillLifeScale, stillLifeScale);
+  ellipse(8, 4, 33, 6.5, '#31180775', deskSlope);
 
   // The stems show through both the glass and water.
   for (const [x, y, color] of stems) {
@@ -374,66 +452,72 @@ function bouquet(paint) {
 
 function typewriter(paint) {
   const { fill, line, ellipse, gradient } = paint;
-  ellipse(589, 362, 87, 19, '#34160daa', -0.22);
-  fill('M488 358 L611 325 680 348 573 396Z', '#2b1f17');
-  fill('M498 339 L574 364 673 340 677 351 574 388 488 359Z', '#31271e');
-  fill('M488 356 L573 385 679 345 681 351 572 395 487 364Z',
-    gradient([495, 369], [652, 347], [[0, '#4d3c30'], [0.55, '#261e17'], [1, '#5e4030']]));
-  fill('M498 341 L510 303 593 284 630 299 669 346 574 383Z',
-    gradient([502, 305], [632, 372], [[0, '#49362a'], [0.48, '#231e18'], [1, '#51402d']]));
-  line('M500 342 L573 373 662 343 M491 358 L573 386 676 350', '#a289649c', 1.2);
+  const left = 0;
+  const right = 133;
+  const back = 0;
+  const { front, back: ramp, high: top, low: lip } = keybed;
+  const baseLeft = machinePoint(left, front);
+  const baseRight = machinePoint(right, front);
+  const frontLeft = machinePoint(left, front, lip);
+  const frontRight = machinePoint(right, front, lip);
+  const rampLeft = machinePoint(left, ramp, top);
+  const rampRight = machinePoint(right, ramp, top);
+  const backLeft = machinePoint(left, back, top + 5);
+  const backRight = machinePoint(right, back, top + 5);
+  const [x, y] = machinePoint(66, 49);
+  ellipse(x + 1, y + 4, 96, 42, '#31190e46', deskSlope);
 
-  fill('M512 307 L586 290 614 304 596 319 545 330Z', '#251c15');
-  ellipse(553, 314, 27, 9, '#827053', -0.20);
-  ellipse(553, 312, 25, 8, '#352b20', -0.20);
-  ellipse(553, 310, 19.5, 5.2, '#918270', -0.20);
-  ellipse(562, 308, 20, 5.5, '#352c20', -0.20);
-  line('M527 317 Q548 325 578 312 M506 309 L491 318', '#c2ae8996', 1.6);
+  fill(polygon(machinePoint(left, back), backLeft, rampLeft, frontLeft, baseLeft),
+    gradient(backLeft, baseLeft, [[0, '#30291f'], [0.55, '#514337'], [1, '#221b15']]));
+  fill(polygon(frontLeft, frontRight, baseRight, baseLeft),
+    gradient(frontLeft, baseRight, [[0, '#382f23'], [0.6, '#2b231b'], [1, '#574333']]));
+  fill(polygon(backLeft, backRight, rampRight, rampLeft),
+    gradient(backLeft, rampRight, [[0, '#55493b'], [0.5, '#322920'], [1, '#4b3d2d']]));
+  fill(polygon(rampLeft, rampRight, frontRight, frontLeft),
+    gradient(rampLeft, frontRight, [[0, '#392e23'], [0.48, '#45382a'], [1, '#221b14']]));
+  line(`M${backLeft} L${rampLeft} L${frontLeft} L${frontRight}`, '#b7a2829f', 1);
+  line(`M${baseLeft} L${baseRight}`, '#302217', 1.2);
+
+  for (const u of [37, 94]) {
+    const [spoolX, spoolY] = machinePoint(u, 34, 27);
+    ellipse(spoolX, spoolY + 1, 19, 6.4, '#201912', deskSlope);
+    ellipse(spoolX, spoolY - 1, 16.7, 5.3, '#6c5b45', deskSlope);
+    ellipse(spoolX, spoolY - 1.1, 14.5, 4.2, '#332820', deskSlope);
+    ellipse(spoolX, spoolY - 1.4, 3.1, 1.8, '#8e7858', deskSlope);
+  }
 
   for (let row = 0; row < 4; row++) {
-    const x = 545 + row * 7.2;
-    const y = 335 + row * 8.3;
-    line(`M${x - 7},${y + 4} l79,-18`, '#564637', 4);
-    for (let key = 0; key < 10 - (row === 3 ? 2 : 0); key++) {
-      const keyX = x + key * 8.25;
-      const keyY = y - key * 1.91;
-      ellipse(keyX, keyY + 1.7, 4.2, 3.2, '#211810', -0.22);
-      ellipse(keyX, keyY, 3.95, 2.3, '#b29a6e', -0.23);
-      ellipse(keyX, keyY - 0.12, 3.0, 1.66, '#403328', -0.23);
-      line(`M${keyX - .66},${keyY + .34} l1.3,-.55`, '#e1cba390', 0.59);
+    const depth = 49 + row * 11.8;
+    line(`M${keyPoint(9, depth + 4)} L${keyPoint(124, depth + 4)}`,
+      '#241b14', 2.25);
+    for (let key = 0; key < 11; key++) {
+      const across = 15 + row * 1.85 + key * 9.6;
+      const [keyX, keyY] = keyPoint(across, depth);
+      ellipse(keyX, keyY + 1.6, 4, 2.6, '#221911', deskSlope);
+      ellipse(keyX, keyY, 3.8, 2.45, '#b6a079', deskSlope);
+      ellipse(keyX, keyY - 0.1, 3, 1.7, '#4d3c2b', deskSlope);
+      line(`M${keyX - 0.8},${keyY + 0.2} l1.3,-0.45`, '#dfc59cbb', 0.51);
     }
   }
-  line('M581 365 Q602 362 633 353', '#a08155', 3.5);
-  line('M581 365 Q602 362 633 353', '#34291e', 2.1);
+  const bar = `M${machinePoint(40, 94, 12)} L${machinePoint(98, 94, 12)}`;
+  line(bar, '#211910', 5.2);
+  line(bar, '#958061', 3.1);
+  line(bar, '#453829', 1.65);
+  line(`M${machinePoint(13, 97, 10)} L${machinePoint(122, 97, 10)}`, '#ae957268', 0.7);
 }
 
-function paperInCarriage(paint, lift, typed) {
-  const { fill, line, ellipse, gradient, clipped } = paint;
-  const rand = random(76);
-  const y = 305 - lift * 84;
-  const x = 526 - lift * 16;
-  const top = `M518 313 L${x},${y} Q${x + 28},${y - 3} ${x + 66},${y - 12} L590 291Z`;
-  fill(top, gradient([520, y], [590, 310], [[0, '#fbebbc'], [0.53, '#f0dca6'], [1, '#c5a16a']]));
-  line(`M${x},${y} Q${x + 28},${y - 3} ${x + 66},${y - 12}`, '#fff3c6', 0.8);
-
-  clipped(top, () => {
-    for (let row = 0; row < 7; row++) {
-      const rowY = y + (row + 1) * mix(2.7, 4.1, lift);
-      for (let syllable = 0; syllable < 11; syllable++) {
-        const px = x + 9 + syllable * 4;
-        const length = 1 + rand() * 2.6;
-        if ((row < 4 || row < 4 + typed * 3) && rand() > 0.21) {
-          line(`M${px},${rowY - syllable * 0.58} l${length},-${length * 0.14}`, '#78634f89', 0.6);
-        }
-      }
-    }
-  });
-
-  line('M506 309 L601 286', '#291e16', 10.8);
-  line('M506 306 L601 283', '#64513c', 4.4);
-  ellipse(506, 307, 4.3, 7.8, '#33281d', -0.35);
-  ellipse(601, 283, 4.6, 7.9, '#35281d', -0.35);
-  line('M505 305 Q497 298 491 303', '#b6a581', 1.8);
+function carriage(paint) {
+  const { line, ellipse } = paint;
+  const left = machinePoint(5, 25, 31);
+  const right = machinePoint(127, 25, 31);
+  const roller = `M${left} L${right}`;
+  line(roller, '#271d15', 10);
+  line(`M${left[0]},${left[1] - 2.6} L${right[0]},${right[1] - 2.6}`, '#6b5944', 3);
+  for (const [x, y] of [left, right]) {
+    ellipse(x, y, 4.25, 7.1, '#392a20', deskSlope);
+    ellipse(x - 1.9, y, 1.8, 4.1, '#b9a58487', deskSlope);
+  }
+  line(`M${left} q-6,-12 -22,-8`, '#bca583', 1.7);
 }
 
 function twill(ctx) {
@@ -528,8 +612,24 @@ function bulb(paint, tilt, intensity) {
   ctx.restore();
 }
 
-function writer(paint, fabric, reach, punch, lift, intensity) {
+function glove(paint, x, y, angle, pinch) {
   const { ctx, fill, line, ellipse, gradient } = paint;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  fill('M19 -9 L27 -11 29 11 19 9Z', '#463326');
+  line('M25 -9 L26 9', '#a48254', 0.9);
+  ellipse(30, -1, 1.7, 1.35, '#4b3525');
+  const grip = pinch
+    ? 'M19 -8 Q12 -10 8 -7 L1 -4 Q-3 -2 0 1 L6 0 Q1 4 3 6 L9 8 Q14 11 19 8Z'
+    : 'M19 -8 Q13 -10 7 -6 L0 -3 Q-4 0 0 2 L8 1 Q4 4 6 6 Q13 11 19 8Z';
+  fill(grip, gradient([1, -6], [19, 9], [[0, '#e5bd85'], [0.53, '#bc925d'], [1, '#855b37']]));
+  line('M1 -1 Q5 -1 9 -3 M7 3 l5,-2 M9 6 l4,-2', '#7653369b', 0.82);
+  ctx.restore();
+}
+
+function writer(paint, fabric, pose) {
+  const { fill, line, ellipse, gradient } = paint;
   const trousers = 'M749 414 Q730 407 697 406 661 399 655 430 L642 523 693 539 704 461 Q766 480 813 470 L843 447Z';
   fill(trousers, gradient([676, 415], [783, 505], [
     [0, '#67543d'], [0.42, '#4c4030'], [1, '#28261e'],
@@ -554,47 +654,40 @@ function writer(paint, fabric, reach, punch, lift, intensity) {
   line('M722 297 Q747 305 784 283 M723 291 Q747 279 777 271', '#c4a567b8', 1.15);
   ellipse(754, 278, 29, 12, '#b69a61', -0.22);
 
-  // The right hand is visible through the gap between the two sleeves.
-  const tap = 6 * punch;
-  fill(`M721 345 Q691 332 666 328 Q647 326 636 330 L633 ${336 + tap} Q655 349 678 354 L724 363Z`,
-    gradient([637, 330], [724, 362], [[0, '#936e41'], [0.45, '#866235'], [1, '#684c2a']]));
-  fill(`M643 333 Q633 ${329 + tap} 626 ${331 + tap} L615 ${338 + tap} Q613 ${342 + tap} 619 ${343 + tap} L628 ${339 + tap} Q626 ${347 + tap} 632 ${347 + tap} L645 340Z`,
-    gradient([616, 328], [642, 344], [[0, '#f7bb72'], [0.57, '#d0985a'], [1, '#925629']]));
-  line(`M619 ${339 + tap} l8,-4 M628 ${345 + tap} l7,-6`, '#7d542e9c', 0.82);
-  line('M645 330 L642 340 M650 331 L647 342', '#473523', 1.6);
+  const rightX = pose.right[0] - writerOffset;
+  const rightY = pose.right[1];
+  const farSleeve = `M729 325 Q708 311 ${rightX + 23},${rightY - 4}
+    L${rightX + 18},${rightY + 12} Q695 338 722 352Z`;
+  fill(farSleeve, gradient([647, 300], [728, 352], [[0, '#977649'], [0.45, '#866235'], [1, '#684c2a']]));
+  fill(farSleeve, fabric);
+  glove(paint, rightX, rightY, 0.37, false);
 
-  const wristX = mix(490, 602, reach) + lift * 38;
-  const wristY = mix(270, 337, reach) + tap - lift * 64;
-  const elbowX = mix(641, 673, reach);
-  const elbowY = mix(334, 349, reach);
-  const cuffAngle = Math.atan2(elbowY - wristY, elbowX - wristX);
+  const handX = pose.left[0] - writerOffset;
+  const handY = pose.left[1];
+  const raisedForearm = clamp((335 - handY) / 145);
+  const elbowX = mix(623, 678, ease((pose.left[0] - 405) / 200)) + 17 * raisedForearm;
+  const elbowY = 349 - raisedForearm * 26;
+  const cuffAngle = Math.atan2(elbowY - handY, elbowX - handX);
+  const along = [Math.cos(cuffAngle), Math.sin(cuffAngle)];
+  const wrist = [handX + along[0] * 25, handY + along[1] * 25];
+  const cuff = (amount) => [wrist[0] - along[1] * amount, wrist[1] + along[0] * amount];
   const sleeve = `M750 307 C736 296 713 305 692 311 L${elbowX},${elbowY - 18}
-    Q${wristX + 51},${wristY + 11} ${wristX + 3},${wristY - 11}
-    L${wristX - 12},${wristY + 9}
-    Q${elbowX - 42},${elbowY + 8} ${elbowX - 8},${elbowY + 16}
+    Q${elbowX - 27},${elbowY - 17} ${cuff(-10)}
+    L${cuff(10)}
+    Q${elbowX - 36},${elbowY + 14} ${elbowX - 6},${elbowY + 16}
     Q704 360 739 353 C765 348 768 319 750 307Z`;
   fill(sleeve, gradient([681, 303], [697, 355], [
     [0, '#b99c65'], [0.44, '#a48650'], [0.73, '#8e7042'], [1, '#745733'],
   ]));
   fill(sleeve, fabric);
   line(sleeve, '#6a502d9f', 1.2);
-  line(`M${wristX + 23},${wristY + 7} Q${elbowX - 43},${elbowY - 4} ${elbowX - 14},${elbowY + 8}
+  line(`M${cuff(4)} Q${elbowX - 43},${elbowY - 4} ${elbowX - 14},${elbowY + 8}
     Q${elbowX + 3},${elbowY + 17} ${elbowX + 10},${elbowY - 3} M698 338 Q716 334 727 327`,
     '#684e2d9d', 1.48);
   line('M710 313 Q743 301 751 318', '#dfbc807d', 1.2);
 
-  ctx.save();
-  ctx.translate(wristX, wristY);
-  ctx.rotate(cuffAngle);
-  fill('M1 -11 L-9 -10 -10 10 1 12Z', '#443123');
-  line('M-7 -9 L-7 10', '#9c743f', 1.1);
-  fill('M-10 -9 Q-22 -14 -28 -5 Q-30 2 -23 9 L-13 10 Q-5 5 -10 -9Z',
-    gradient([-25, -9], [-8, 9], [[0, '#d7ad6b'], [0.55, '#b78d56'], [1, '#785433']]));
-  line('M-25 -5 Q-19 -7 -16 -4 M-26 -1 Q-20 -3 -17 1 M-23 4 Q-18 2 -15 5', '#77573c9a', 0.9);
-  ellipse(8, -1, 2.05, 1.75, '#3a2b20');
-  ctx.restore();
-
-  bulb(paint, -0.30 + 0.095 * reach - 0.018 * punch, intensity);
+  glove(paint, handX, handY, cuffAngle, pose.holding);
+  bulb(paint, pose.tilt, pose.light);
 }
 
 function edgeLight(paint) {
@@ -603,6 +696,58 @@ function edgeLight(paint) {
     [0, '#f8f4e6dc'], [0.13, '#f6f1e000'], [0.79, '#f4ecda00'], [0.91, '#f5edda60'], [1, '#f3ecdbec'],
   ]);
   ctx.fillRect(0, 0, width, height);
+}
+
+function writerAction(seconds) {
+  const phase = (from, to) => ease((seconds - from) / (to - from));
+  const typing = phase(0.06, 0.38) * (1 - phase(2.38, 2.72));
+  const pickUp = phase(2.65, 3.41);
+  const extract = phase(3.49, 4.13);
+  const across = phase(4.13, 5.26);
+  const lower = phase(5.26, 5.69);
+  const returnToKeys = phase(5.75, 6.61);
+  const holding = seconds >= 3.41 && seconds < 5.74;
+
+  const leftTap = Math.sin(seconds * 17) ** 4 * typing;
+  const rightTap = Math.sin(seconds * 19 + 1.3) ** 4 * typing;
+  const [leftX, leftY] = keyPoint(45 - 5 * leftTap, 72.6);
+  const [rightX, rightY] = keyPoint(88 + 4 * rightTap, 60.8);
+  const nearKeys = [leftX, leftY - 3 + leftTap * 3.4];
+  const right = [rightX, rightY - 3 + rightTap * 2.9];
+
+  const advances = [0.24, 0.87, 1.47, 2.13];
+  const feed = advances.reduce((total, mark) => total + phase(mark, mark + 0.37), 0) / advances.length;
+  const next = seconds >= 6.25;
+  const length = next ? 18 * phase(6.25, 7.04) : mix(18, paperLength, feed);
+  const threaded = paperPoint(paperFeed, paperUpright, [0, -length]);
+  const ink = next ? 0 : clamp((seconds - 0.21) / 2.33);
+
+  const top = paperPoint(paperFeed, paperUpright, [0, -paperLength]);
+  const gripped = paperPoint(top, paperUpright, paperGrip);
+  const stacked = paperPoint(pileTop, tabletopDepth, paperGrip);
+  const raised = [gripped[0] - 7 * extract, gripped[1] - 47 * extract];
+  const overPile = between(raised, [stacked[0] + 5, stacked[1] - 21], across);
+  overPile[1] -= Math.sin(Math.PI * across) * 17;
+  const grip = between(overPile, stacked, lower);
+  const down = between(paperUpright, tabletopDepth, across);
+  const carryOrigin = paperPoint(grip, down, [-paperGrip[0], -paperGrip[1]]);
+
+  return {
+    left: between(between(nearKeys, grip, pickUp), nearKeys, returnToKeys),
+    right,
+    holding,
+    tilt: -0.28 + 0.06 * typing - 0.087 * pickUp * (1 - returnToKeys),
+    light: 0.88 + (leftTap + rightTap) * 0.02,
+    threaded,
+    length,
+    ink,
+    across,
+    lower,
+    carryOrigin,
+    down,
+    inCarriage: seconds < 3.49 || next,
+    carrying: seconds >= 3.49 && seconds < 5.69,
+  };
 }
 
 function prepareScene(canvas, photo) {
@@ -626,47 +771,89 @@ function prepareScene(canvas, photo) {
   const fabric = twill(art.ctx);
 
   return (seconds) => {
-    const reach = ease((seconds - 0.3) / 0.76) * (1 - ease((seconds - 2.7) / 0.84));
-    const lift = ease((seconds - 0.38) / 0.94);
-    const typed = ease((seconds - 1.05) / 1.6);
-    const punch = reach * Math.sin(seconds * 26) ** 4;
-    const intensity = 0.7 + 0.23 * ease((seconds - 0.15) / 1.05) - 0.1 * punch;
-
+    const pose = writerAction(seconds);
     art.ctx.drawImage(backdrop, 0, 0, width, height);
-    paperInCarriage(art, lift, typed);
+    if (pose.inCarriage && pose.length > 0) {
+      paper(art, pose.threaded, paperUpright, pose.length, pose.ink);
+    }
+    carriage(art);
+    if (pose.carrying) {
+      const [x, y] = between(machinePoint(28, 76), deskPoint(171, 142), pose.across);
+      art.ctx.save();
+      art.ctx.globalAlpha = (1 - pose.lower) * 0.48;
+      art.ellipse(x, y, 35, 8, '#3f251e65', deskSlope);
+      art.ctx.restore();
+      paper(art, pose.carryOrigin, pose.down, paperLength, 1,
+        (1 - pose.lower) * Math.sin(pose.across * Math.PI) * 7);
+    }
+    art.ctx.save();
+    art.ctx.translate(writerOffset, 0);
     chair(art);
-    writer(art, fabric, reach, punch, lift * (1 - reach), intensity);
+    writer(art, fabric, pose);
     chair(art, true);
+    art.ctx.restore();
     edgeLight(art);
   };
 }
 
 const banner = document.querySelector('.tinkering-banner canvas');
+const playback = document.querySelector('.tinkering-playback');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const duration = 3.6;
+let paint;
+let loading = false;
+let inView = false;
+let paused = false;
+let frame = 0;
+let previousTime;
+let elapsed = 0;
 
-// The index's other themes and the phone layout hide this canvas in CSS.
+function tick(now) {
+  previousTime ??= now;
+  const delta = now - previousTime;
+  if (delta >= 32) {
+    elapsed = (elapsed + delta / 1000) % duration;
+    paint(elapsed);
+    previousTime = now;
+  }
+  frame = requestAnimationFrame(tick);
+}
+
+function syncPlayback() {
+  if (!paint) return;
+  playback.hidden = motion.matches;
+  if (inView && !document.hidden && !paused && !motion.matches) {
+    if (!frame) frame = requestAnimationFrame(tick);
+  } else {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    previousTime = undefined;
+  }
+}
+
+playback.addEventListener('click', () => {
+  paused = !paused;
+  playback.textContent = paused ? 'Play' : 'Pause';
+  playback.setAttribute('aria-label', paused ? 'Play banner animation' : 'Pause banner animation');
+  syncPlayback();
+});
+document.addEventListener('visibilitychange', syncPlayback);
+motion.addEventListener('change', () => {
+  if (paint) paint(motion.matches ? 7.25 : elapsed);
+  syncPlayback();
+});
+
+// A hidden phone banner or an inactive theme never fetches the photo.
 const visibility = new IntersectionObserver(async ([entry]) => {
-  if (!entry.isIntersecting) return;
-  visibility.disconnect();
-  const photo = new Image();
-  photo.src = banner.dataset.moneyball;
-  // Keep the illustration available if the photo cannot be loaded.
-  await photo.decode().catch(() => {});
-
-  const paint = prepareScene(banner, photo);
-  if (motion.matches) {
-    paint(duration);
-    return;
+  inView = entry.isIntersecting;
+  if (inView && !loading) {
+    loading = true;
+    const photo = new Image();
+    photo.src = banner.dataset.moneyball;
+    // Keep the illustration available if the photo cannot be loaded.
+    await photo.decode().catch(() => {});
+    paint = prepareScene(banner, photo);
+    paint(motion.matches ? 7.25 : elapsed);
   }
-
-  const start = performance.now();
-  function tick(now) {
-    const seconds = motion.matches ? duration : Math.min((now - start) / 1000, duration);
-    paint(seconds);
-    if (seconds < duration) requestAnimationFrame(tick);
-  }
-  paint(0);
-  requestAnimationFrame(tick);
+  syncPlayback();
 });
 visibility.observe(banner);

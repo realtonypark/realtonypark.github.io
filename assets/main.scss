@@ -2340,7 +2340,7 @@ html[data-design='quiet'] {
   .si-motto { margin: 28px 0 0; }
 
   .tinkering-banner {
-    width: min(75vw, 1160px);
+    width: min(67.5vw, 1044px);
     margin: 32px 0 0 50%;
     transform: translateX(-50%);
 
@@ -2353,10 +2353,24 @@ html[data-design='quiet'] {
     }
 
     figcaption {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
       margin-top: 10px;
       font-size: 13px;
       color: color-mix(in srgb, var(--text) 63%, var(--bg));
       a { color: inherit; &:hover { color: var(--text); } }
+    }
+
+    .tinkering-playback {
+      font: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      padding: 2px 0 2px 8px;
+      cursor: pointer;
+      &:hover, &:focus-visible { color: var(--text); }
     }
   }
 
