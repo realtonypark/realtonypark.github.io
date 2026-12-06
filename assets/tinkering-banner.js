@@ -42,6 +42,7 @@ const paperFeed = machinePoint(29, 25, 32);
 const frameBase = deskPoint(595, 65);
 const photoFrame = { width: 158, height: 91, lean: 0.14, thickness: 5 };
 const latteBase = deskPoint(133, 45);
+const vaseBase = deskPoint(743, 155);
 const labBase = [293, 121];
 
 function keyPoint(u, depth) {
@@ -359,6 +360,149 @@ function pictureFrame(paint, photo) {
     [0, '#fff1ce2a'], [0.76, '#ffeed005'], [1, '#ffeac500'],
   ]));
   ctx.restore();
+}
+
+const bouquetStems = [
+  [-42, -88, '#668344'], [-29, -125, '#69814f'], [-9, -117, '#56734e'],
+  [11, -147, '#687e4e'], [25, -119, '#567b3d'], [43, -94, '#436e43'],
+  [-43, -66, '#647d45'], [-16, -82, '#557a42'], [18, -78, '#5f8646'],
+];
+// Stem curves never change (the breeze only rotates the context), so parse
+// each path once and pre-split the body/sprig membership test.
+const stemCurves = bouquetStems.map(([x, y]) =>
+  new Path2D(`M${x * 0.044},-61 Q${x * 0.34},${mix(-61, y, 0.58)} ${x},${y}`));
+const bodyStems = [];
+const sprigStems = [];
+bouquetStems.forEach(([x, y], index) =>
+  (x > 0 && y <= -113 ? sprigStems : bodyStems).push(index));
+
+function prepareBouquet(scale) {
+  const body = layer(156, 169, scale);
+  const sprig = layer(156, 169, scale);
+  for (const part of [body, sprig]) part.ctx.translate(78, 169);
+  const { ctx, fill, line, gradient } = body;
+  const rand = random(8);
+  const tall = ([x, y]) => x > 0 && y <= -113;
+
+  const leaves = [
+    [-5, -52, -2.24, 24, 6], [1, -52, -0.62, 32, 9], [-13, -64, -2.52, 39, 10],
+    [7, -71, -0.68, 43, 12], [14, -87, -0.3, 30, 8], [-18, -90, -2.27, 32, 8],
+    [-30, -99, -2.86, 22, 6], [13, -66, 0.2, 29, 8], [-4, -79, -1.77, 26, 9],
+    [26, -90, -0.45, 24, 6], [-7, -53, 1.09, 17, 5],
+  ];
+  for (const [x, y, angle, length, breadth] of leaves) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    fill(`M0 0 C${length * 0.34} ${-breadth} ${length * 0.7} ${-breadth} ${length} 0
+      C${length * 0.79} ${breadth * 0.63} ${length * 0.35} ${breadth} 0 0Z`,
+      gradient([length * 0.15, -breadth], [length * 0.66, breadth], [
+        [0, '#8f9c62'], [0.29, '#547441'], [0.63, '#33532b'], [1, '#283e22'],
+      ]));
+    line(`M1 0 Q${length * 0.46} -2 ${length - 1} 0`, '#a4b57482', 0.7);
+    for (let i = 1; i <= 3; i++) {
+      const t = i * length / 5;
+      line(`M${t} -1 l${length * 0.16} ${-breadth * 0.57} M${t} -1 l${length * 0.2} ${breadth * 0.53}`,
+        '#a6aa7359', 0.48);
+    }
+    ctx.restore();
+  }
+
+  function blossom({ ctx, fill, line, ellipse, gradient }, x, y, size, colors, layers) {
+    const [shade, middle, edge, center] = colors;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((rand() - 0.5) * 0.9);
+    for (let ring = 0; ring < layers; ring++) {
+      const petals = layers < 3 ? 5 : 8 - ring;
+      const reach = size * (1 - ring * 0.22);
+      ctx.save();
+      ctx.rotate(rand() * 2);
+      for (let i = 0; i < petals; i++) {
+        ctx.rotate(Math.PI * 2 / petals);
+        const tip = reach * (1 + rand() * 0.22);
+        const breadth = reach * (0.36 + rand() * 0.18);
+        const path = `M0 2 C${-breadth} ${-tip * 0.29} ${-breadth * 1.36} ${-tip} ${-breadth * 0.47} ${-tip}
+          Q${-breadth * 0.17} ${-tip * 1.15} 0 ${-tip * 1.02}
+          Q${breadth * 0.72} ${-tip * 1.14} ${breadth} ${-tip * 0.84}
+          C${breadth * 0.96} ${-tip * 0.53} ${breadth * 0.45} ${-tip * 0.26} 0 2Z`;
+        fill(path, gradient([0, 0], [-breadth, -tip], [
+          [0, shade], [0.48, middle], [0.85, edge], [1, middle],
+        ]));
+        line(`M0 -1 Q${-breadth * 0.57} ${-tip * 0.57} ${-breadth * 0.4} ${-tip * 0.88}`,
+          '#fff9e939', 0.6);
+      }
+      ctx.restore();
+    }
+    ellipse(0, 0, size * 0.14, size * 0.13, center);
+    ctx.restore();
+  }
+
+  const lavender = ['#674776', '#a58aba', '#dfc9ed', '#d5c191'];
+  const softPurple = ['#896d9a', '#bc9ece', '#f1d6f0', '#c4a5c2'];
+  const ivory = ['#929274', '#e9e0c4', '#fff9e5', '#cbad69'];
+  const flowers = [
+    [13, -144, 5.4, lavender, 2], [7, -131, 5.5, softPurple, 2], [17, -129, 6.1, lavender, 2],
+    [25, -124, 7.1, softPurple, 2], [10, -120, 7.4, lavender, 2], [17, -113, 9.6, softPurple, 2],
+    [-25, -110, 9, ivory, 3], [-34, -89, 14.5, lavender, 3], [-44, -83, 8, softPurple, 2],
+    [26, -92, 12, softPurple, 3], [40, -88, 7.5, lavender, 2],
+    [10, -81, 13.1, ivory, 3], [-21, -72, 12.5, ivory, 3], [-32, -61, 6, ivory, 2],
+    [-9, -94, 12, softPurple, 3], [2, -105, 8.4, ivory, 2],
+  ];
+  for (const flower of flowers) blossom(tall(flower) ? sprig : body, ...flower);
+
+  const bottle = layer(94, 81, scale);
+  bottle.ctx.translate(45, 67);
+  vase(bottle);
+  return (paint, seconds, breeze) => {
+    const ctx = paint.ctx;
+    paint.ellipse(8, 4, 33, 6.5, '#31180775', deskSlope);
+    paint.ellipse(4, 4, 14, 2.5, '#f5e4b66b', deskSlope);
+    for (const [part, stems, angle] of [
+      [body, bodyStems, breeze * 0.026],
+      [sprig, sprigStems, breeze * 0.035 + Math.sin(seconds * 1.73 - 0.8) * 0.012],
+    ]) {
+      ctx.save();
+      ctx.translate(0, -61);
+      ctx.rotate(angle);
+      ctx.translate(0, 61);
+      for (const index of stems) {
+        paint.line(stemCurves[index], '#37472a8c', 2.45);
+        paint.line(stemCurves[index], bouquetStems[index][2], 1.25);
+      }
+      ctx.drawImage(part.ctx.canvas, -78, -169, 156, 169);
+      ctx.restore();
+    }
+    ctx.drawImage(bottle.ctx.canvas, -45, -67, 94, 81);
+  };
+}
+
+function vase(paint) {
+  const { fill, line, ellipse, gradient, clipped } = paint;
+  for (const [x, , color] of bouquetStems) {
+    const curve = `M${x * -0.27},-7 Q${x * 0.13},-37 ${x * 0.044},-61`;
+    line(curve, '#34442b82', 2.45);
+    line(curve, color, 1.35);
+  }
+  const jar = 'M-12 -61 C-10 -54 -11 -49 -17 -44 Q-23 -39 -23 -29 L-23 -11 C-22 -2 -16 2 -5 3 H9 C21 2 24 -4 24 -14 V-29 Q24 -39 17 -45 Q10 -52 12 -61Z';
+  fill(jar, gradient([-23, -27], [24, -23], [
+    [0, '#d3ded5a0'], [0.12, '#faf9e984'], [0.25, '#89956830'], [0.48, '#dbe7c417'],
+    [0.77, '#ebf3d745'], [0.91, '#e3efdfb0'], [1, '#8a9c7bad'],
+  ]));
+  clipped(jar, () => {
+    fill('M-27 -30 Q0 -23 28 -31 V8 H-27Z', gradient([0, -28], [0, 5], [
+      [0, '#c8ddb54a'], [0.37, '#d1dbac38'], [1, '#e4dfb87b'],
+    ]));
+    line('M-24 -29 Q-3 -23 22 -29', '#fff6d28d', 0.95);
+    line('M-17 -38 Q-23 -21 -18 -8 Q-11 -1 9 -2 M18 -36 Q22 -20 18 -7',
+      '#fcf8dfad', 2.2);
+    line('M-12 -48 Q-18 -31 -16 -17 M14 -42 Q19 -25 16 -15 M-16 -2 Q-12 2 7 2',
+      '#fffbe8a3', 0.9);
+    line('M-21 -28 L-20 -12 M13 -8 Q18 -11 19 -17', '#fffbee91', 0.62);
+  });
+  line(jar, '#859074a6', 0.85);
+  ellipse(0, -61, 13, 2.1, '#fff0c973', -0.02);
+  line('M-12 -60 Q0 -55 12 -60', '#eef4d9ac', 0.92);
 }
 
 function iceCube(paint, x, y, size, angle, opacity) {
@@ -989,6 +1133,7 @@ function prepareScene(canvas, photo, labOffset) {
   const keyboardIdle = sprite(scale, idleKeys, (part) => drawKeyboard(part, noKeysPressed));
   const torso = sprite(scale, torsoRegion, (part) =>
     placed(part, [writerOffset, 0], 1, (paint) => writerStatic(paint, fabric)));
+  const flowers = prepareBouquet(scale);
   const labX = labBase[0] + labOffset;
   const lab = layer(124, 153, scale);
   lab.ctx.save();
@@ -1001,6 +1146,7 @@ function prepareScene(canvas, photo, labOffset) {
 
   return (seconds, animate = true) => {
     const pose = writerAction(seconds % duration);
+    const breeze = Math.sin(seconds * 0.88) * 0.63 + Math.sin(seconds * 1.57 - 0.9) * 0.34;
     const cos = Math.cos(pose.tilt);
     const sin = Math.sin(pose.tilt);
     const [u, v] = filament;
@@ -1016,6 +1162,7 @@ function prepareScene(canvas, photo, labOffset) {
     room.ctx.globalCompositeOperation = 'copy';
     room.ctx.drawImage(foreground.ctx.canvas, 0, 0, width, height);
     room.ctx.globalCompositeOperation = 'source-over';
+    placed(room, vaseBase, stillLifeScale, flowers, seconds, breeze);
     if (pose.pressed.size) drawKeyboard(room, pose.pressed);
     else room.ctx.drawImage(keyboardIdle, ...idleKeys);
     if (pose.inCarriage && pose.length > 0) {
@@ -1081,6 +1228,7 @@ function objectCloseUp(key) {
   wash(156, 85, 151, '#8b776d', 0.55);
   const descriptions = {
     latte: 'A clear glass with espresso, milk, and ice',
+    flowers: 'White and purple flowers in a clear glass vase',
     tars: 'A Tars Discovery free-flier with a metal enclosure and a blue solar array',
   };
   if (key === 'tars') {
@@ -1094,7 +1242,8 @@ function objectCloseUp(key) {
     ctx.scale(1, 0.18);
     wash(0, 0, 124, '#5d4d45', 0.53);
     ctx.restore();
-    placed(paint, [160, 204], 2.85, icedLatte);
+    if (key === 'latte') placed(paint, [160, 204], 2.85, icedLatte);
+    else placed(paint, [160, 204], 1.13, prepareBouquet(scale * 1.13), 0, 0);
   }
   ctx.canvas.setAttribute('role', 'img');
   ctx.canvas.setAttribute('aria-label', descriptions[key]);
@@ -1124,6 +1273,10 @@ const hotspots = {
       photoFrame.height * stillLifeScale,
     ],
     transform: `matrix(1, ${deskSlope}, ${photoFrame.lean}, 1, 0, 0)`,
+  },
+  flowers: {
+    bounds: [vaseBase[0] - 57, vaseBase[1] - 166, 114, 172],
+    clip: 'polygon(28% 5%, 70% 0%, 99% 38%, 96% 56%, 64% 71%, 73% 85%, 75% 100%, 26% 100%, 25% 84%, 37% 73%, 6% 61%, 0% 36%)',
   },
 };
 
