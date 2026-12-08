@@ -970,8 +970,114 @@ function writerStatic(paint, fabric) {
   ellipse(754, 278, 29, 12, '#b69a61', -0.22);
 }
 
+// Vector helpers work in 2D and 3D alike.
+const add = (a, b) => a.map((value, i) => value + b[i]);
+const sub = (a, b) => a.map((value, i) => value - b[i]);
+const scaled = (a, k) => a.map((value) => value * k);
+const dot = (a, b) => a.reduce((sum, value, i) => sum + value * b[i], 0);
+const unit = (a) => scaled(a, 1 / (Math.hypot(...a) || 1));
+const normal = (from, to) => { const [x, y] = unit(sub(to, from)); return [-y, x]; };
+
+// The near arm, in writer coordinates plus depth into the scene. Bones keep
+// their length in 3D and the drawing drops depth, so an arm reaching into the
+// scene foreshortens instead of stretching. A far target rolls the shoulder
+// forward a little, then gets a straight arm, never a longer one.
+const leftShoulder = [738, 322, 0];
+// Elbows hang down and tuck back beside the body.
+const elbowPole = [0.3, 1, 0.5];
+const keysDepth = 120;
+const upperArm = 98;
+const forearm = 82;
+const palm = 25;
+const shoulderRoll = 24;
+const sleeveWidth = { shoulder: 20, elbow: 14, cuff: 11 };
+
+function reachFor(target, depth) {
+  const lower = forearm + palm;
+  const goal = [...target, depth];
+  const toward = sub(goal, leftShoulder);
+  const roll = Math.min(shoulderRoll, Math.max(0, Math.hypot(...toward) - upperArm - lower));
+  const shoulder = add(leftShoulder, scaled(unit(toward), roll));
+  const offset = sub(goal, shoulder);
+  const distance = Math.max(Math.abs(upperArm - lower) + 1,
+    Math.min(Math.hypot(...offset), upperArm + lower - 0.5));
+  const aim = unit(offset);
+  const bendTo = unit(sub(elbowPole, scaled(aim, dot(elbowPole, aim))));
+  // Law of cosines: how far along the reach line the elbow sits, and how far off it.
+  const along = (upperArm ** 2 - lower ** 2 + distance ** 2) / (2 * distance);
+  const elbow = add(add(shoulder, scaled(aim, along)), scaled(bendTo, Math.sqrt(upperArm ** 2 - along ** 2)));
+  const hand = add(shoulder, scaled(aim, distance));
+  const wrist = add(elbow, scaled(unit(sub(hand, elbow)), forearm));
+  const flat = (point) => point.slice(0, 2);
+  return { shoulder: flat(shoulder), elbow: flat(elbow), hand: flat(hand), wrist: flat(wrist) };
+}
+
+// Where the line through a (along da) meets the line through b (along db).
+function meet(a, da, b, db) {
+  const cross = da[0] * db[1] - da[1] * db[0];
+  if (Math.abs(cross) < 1e-3) return null;
+  const t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / cross;
+  return add(a, scaled(da, t));
+}
+
+// One edge of the sleeve: round over the outside of the elbow, crease inside it.
+function sleeveEdge({ shoulder: root, elbow, wrist }, side) {
+  const { shoulder, elbow: bendWidth, cuff } = sleeveWidth;
+  const upper = unit(sub(elbow, root));
+  const lower = unit(sub(wrist, elbow));
+  const n1 = scaled(normal(root, elbow), side);
+  const n2 = scaled(normal(elbow, wrist), side);
+  const start = add(root, scaled(n1, shoulder));
+  const end = add(wrist, scaled(n2, cuff));
+  const corner = meet(start, unit(sub(add(elbow, scaled(n1, bendWidth)), start)),
+    end, unit(sub(add(elbow, scaled(n2, bendWidth)), end)));
+  const fallback = add(elbow, scaled(unit(add(n1, n2)), bendWidth));
+  if (!corner || Math.hypot(...sub(corner, elbow)) > bendWidth * 2.4) return { start, end, via: `L${fallback}` };
+  if (dot(sub(corner, elbow), sub(upper, lower)) <= 0) return { start, end, via: `L${corner}`, crease: corner };
+  const round = bendWidth * 1.3;
+  return {
+    start, end,
+    via: `L${add(corner, scaled(upper, -round))} Q${corner} ${add(corner, scaled(lower, round))}`,
+  };
+}
+
+// The sleeve's outline is open at the shoulder so the arm grows out of the coat.
+function sleevePath(arm) {
+  const top = sleeveEdge(arm, 1);
+  const bottom = sleeveEdge(arm, -1);
+  // The bottom edge runs wrist to shoulder, so walk its rounded elbow backward.
+  const reverse = bottom.via.replace(/^L(\S+) Q(\S+) (\S+)$/, 'L$3 Q$2 $1');
+  const outline = `M${top.start} ${top.via} L${top.end} L${bottom.end} ${reverse} L${bottom.start}`;
+  return {
+    outline,
+    crease: top.crease ?? bottom.crease,
+    shape: new Path2D(`${outline} A${sleeveWidth.shoulder},${sleeveWidth.shoulder} 0 0,0 ${top.start}Z`),
+  };
+}
+
+function sleeveFolds(paint, { shoulder, elbow, wrist }, inner) {
+  const { line } = paint;
+  const upper = unit(sub(elbow, shoulder));
+  const lower = unit(sub(wrist, elbow));
+  const folded = clamp((1 - dot(upper, lower)) * 1.6);
+  const n2 = normal(elbow, wrist);
+  const band = add(wrist, scaled(lower, -5));
+  line(`M${add(band, scaled(n2, sleeveWidth.cuff - 1))} L${add(band, scaled(n2, 1 - sleeveWidth.cuff))}`,
+    '#5e462a9d', 1.3);
+  if (inner && folded > 0.05) {
+    // Cloth bunches on the inside of a bent elbow.
+    const { ctx } = paint;
+    ctx.save();
+    ctx.globalAlpha *= folded;
+    line(`M${add(inner, scaled(lower, 16))} Q${add(inner, scaled(lower, 4))} ${add(elbow, scaled(sub(inner, elbow), 0.2))}
+      M${add(inner, scaled(upper, -18))} Q${add(inner, scaled(upper, -6))} ${add(elbow, scaled(sub(inner, elbow), 0.35))}`,
+      '#5e462aa8', 1.3);
+    ctx.restore();
+  }
+}
+
 function writerArms(paint, fabric, pose) {
-  const { fill, line, gradient } = paint;
+  const { fill, line, gradient, clipped } = paint;
   const rightX = pose.right[0] - writerOffset;
   const rightY = pose.right[1];
   const farSleeve = `M729 325 Q708 311 ${rightX + 23},${rightY - 4}
@@ -980,31 +1086,28 @@ function writerArms(paint, fabric, pose) {
   fill(farSleeve, fabric);
   glove(paint, rightX, rightY, 0.37, false, pose.rightPress);
 
-  const handX = pose.left[0] - writerOffset;
-  const handY = pose.left[1];
-  const raisedForearm = clamp((335 - handY) / 145);
-  const elbowX = mix(623, 678, ease((pose.left[0] - 405) / 200)) + 17 * raisedForearm;
-  const elbowY = 349 - raisedForearm * 26;
-  const cuffAngle = Math.atan2(elbowY - handY, elbowX - handX);
-  const along = [Math.cos(cuffAngle), Math.sin(cuffAngle)];
-  const wrist = [handX + along[0] * 25, handY + along[1] * 25];
-  const cuff = (amount) => [wrist[0] - along[1] * amount, wrist[1] + along[0] * amount];
-  const sleeve = `M750 307 C736 296 713 305 692 311 L${elbowX},${elbowY - 18}
-    Q${elbowX - 27},${elbowY - 17} ${cuff(-10)}
-    L${cuff(10)}
-    Q${elbowX - 36},${elbowY + 14} ${elbowX - 6},${elbowY + 16}
-    Q704 360 739 353 C765 348 768 319 750 307Z`;
-  fill(sleeve, gradient([681, 303], [697, 355], [
-    [0, '#b99c65'], [0.44, '#a48650'], [0.73, '#8e7042'], [1, '#745733'],
-  ]));
-  fill(sleeve, fabric);
-  line(sleeve, '#6a502d9f', 1.2);
-  line(`M${cuff(4)} Q${elbowX - 43},${elbowY - 4} ${elbowX - 14},${elbowY + 8}
-    Q${elbowX + 3},${elbowY + 17} ${elbowX + 10},${elbowY - 3} M698 338 Q716 334 727 327`,
-    '#684e2d9d', 1.48);
-  line('M710 313 Q743 301 751 318', '#dfbc807d', 1.2);
-
-  glove(paint, handX, handY, cuffAngle, pose.holding, pose.leftPress);
+  const arm = reachFor([pose.left[0] - writerOffset, pose.left[1]], pose.leftDepth);
+  const { shoulder, elbow, wrist, hand } = arm;
+  const { shape: sleeve, outline, crease } = sleevePath(arm);
+  // Shade each segment as a cylinder across its own width (symmetric, so it
+  // never flips as the arm swings); the halves meet where the elbow angle splits.
+  const [tx, ty] = unit(add(unit(sub(elbow, shoulder)), unit(sub(wrist, elbow))));
+  const at = (x, y) => [elbow[0] + tx * x - ty * y, elbow[1] + ty * x + tx * y];
+  clipped(sleeve, () => {
+    const { shoulder: root, elbow: bend, cuff } = sleeveWidth;
+    for (const [from, to, side, half] of [[shoulder, elbow, -1, (root + bend) / 2], [elbow, wrist, 1, (bend + cuff) / 2]]) {
+      const [nx, ny] = normal(from, to);
+      const [mx, my] = between(from, to, 0.5);
+      fill(polygon(at(0, -300), at(0, 300), at(300 * side, 300), at(300 * side, -300)),
+        gradient([mx + nx * half, my + ny * half], [mx - nx * half, my - ny * half], [
+          [0, '#6e5230'], [0.28, '#987a47'], [0.5, '#b29560'], [0.72, '#987a47'], [1, '#6e5230'],
+        ]));
+    }
+    fill(sleeve, fabric);
+  });
+  line(outline, '#6a502d9f', 1.2);
+  sleeveFolds(paint, arm, crease);
+  glove(paint, ...hand, Math.atan2(elbow[1] - hand[1], elbow[0] - hand[0]), pose.holding, pose.leftPress);
 }
 
 function shadeRoom(paint, x, y) {
@@ -1041,11 +1144,15 @@ function writerAction(seconds) {
   const leverReach = phase(2.39, 2.63);
   const lineReturn = phase(2.63, 2.89);
   const pickUp = phase(2.9, 3.41);
+  const gripsLever = seconds >= 2.63 && seconds < 2.9;
   const extract = phase(3.49, 4.13);
   const across = phase(4.13, 5.26);
   const lower = phase(5.26, 5.69);
-  const returnToKeys = phase(5.75, 6.61);
-  const holding = seconds >= 3.41 && seconds < 5.74;
+  // The pile is out of arm's reach: the hand lets go at full stretch and the
+  // sheet glides the rest of the way while the hand returns to the keys.
+  const letGo = 4.62;
+  const returnToKeys = phase(letGo + 0.08, letGo + 0.95);
+  const holding = seconds >= 3.41 && seconds < letGo;
 
   const pressed = new Map();
   const hands = {
@@ -1090,10 +1197,15 @@ function writerAction(seconds) {
   const down = between(paperUpright, tabletopDepth, across);
   const carryOrigin = paperPoint(grip, down, [-paperGrip[0], -paperGrip[1]]);
   const nearKeys = hands.left.point;
-  const atLever = between(nearKeys, returnLever(slide, lever), leverReach);
+  // Hands travel in shallow arcs, lifting clear of the keys, not in straight lines.
+  const lift = (amount, height) => [0, -Math.sin(Math.PI * amount) * height];
+  const atLever = add(between(nearKeys, returnLever(slide, lever), leverReach), lift(leverReach, 10));
+  const left = add(between(between(atLever, grip, pickUp), nearKeys, returnToKeys), lift(returnToKeys, 18));
 
   return {
-    left: between(between(atLever, grip, pickUp), nearKeys, returnToKeys),
+    left,
+    // Typing reaches into the scene; the lever, sheet, and pile sit beside the writer.
+    leftDepth: keysDepth * (1 - leverReach * (1 - returnToKeys)),
     right: hands.right.point,
     leftPress: hands.left.press,
     rightPress: hands.right.press,
@@ -1101,6 +1213,8 @@ function writerAction(seconds) {
     slide,
     lever,
     holding,
+    // The hand must be on the lever or the sheet, so the arm has to reach it.
+    touching: holding || gripsLever,
     tilt: -0.28 + 0.036 * (hands.left.reach + hands.right.reach) - 0.087 * pickUp * (1 - returnToKeys),
     light: 0.88,
     threaded,
