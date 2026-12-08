@@ -989,7 +989,7 @@ const keysDepth = 120;
 const upperArm = 98;
 const forearm = 82;
 const palm = 25;
-const shoulderRoll = 14;
+const shoulderRoll = 24;
 const sleeveWidth = { shoulder: 20, elbow: 14, cuff: 11 };
 
 function reachFor(target, depth) {
@@ -1144,6 +1144,7 @@ function writerAction(seconds) {
   const leverReach = phase(2.39, 2.63);
   const lineReturn = phase(2.63, 2.89);
   const pickUp = phase(2.9, 3.41);
+  const gripsLever = seconds >= 2.63 && seconds < 2.9;
   const extract = phase(3.49, 4.13);
   const across = phase(4.13, 5.26);
   const lower = phase(5.26, 5.69);
@@ -1212,6 +1213,8 @@ function writerAction(seconds) {
     slide,
     lever,
     holding,
+    // The hand must be on the lever or the sheet, so the arm has to reach it.
+    touching: holding || gripsLever,
     tilt: -0.28 + 0.036 * (hands.left.reach + hands.right.reach) - 0.087 * pickUp * (1 - returnToKeys),
     light: 0.88,
     threaded,

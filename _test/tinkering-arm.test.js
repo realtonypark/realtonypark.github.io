@@ -20,10 +20,21 @@ test("the writer's near arm never stretches past its bones", () => {
     const pose = writerAction(seconds);
     const target = [pose.left[0] - writerOffset, pose.left[1]];
     const { shoulder, elbow, wrist, hand } = reachFor(target, pose.leftDepth);
-    assert.ok(length(shoulder, elbow) <= upperArm + 1e-6, `upper arm stretched at ${seconds.toFixed(2)}s`);
-    assert.ok(length(elbow, wrist) <= forearm + 1e-6, `forearm stretched at ${seconds.toFixed(2)}s`);
-    if (pose.holding) {
-      assert.ok(length(hand, target) < 1, `hand lost the sheet at ${seconds.toFixed(2)}s`);
+    const at = `${seconds.toFixed(2)}s`;
+    assert.ok(length(shoulder, elbow) <= upperArm + 1e-6, `upper arm stretched at ${at}`);
+    assert.ok(length(elbow, wrist) <= forearm + 1e-6, `forearm stretched at ${at}`);
+    if (pose.touching) {
+      assert.ok(length(hand, target) < 1, `hand lost the lever or sheet at ${at}`);
     }
   }
+});
+
+test("the left hand is on the lever, then the sheet, at the expected beats", () => {
+  const { writerAction } = banner;
+  const touching = (seconds) => writerAction(seconds).touching;
+  assert.equal(touching(1.0), false, "typing touches nothing");
+  assert.equal(touching(2.75), true, "pulling the carriage lever");
+  assert.equal(touching(4.0), true, "gripping the sheet");
+  assert.equal(writerAction(4.0).holding, true, "gripping the sheet");
+  assert.equal(touching(6.0), false, "back at the keys");
 });
