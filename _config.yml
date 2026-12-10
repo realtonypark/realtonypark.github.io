@@ -99,6 +99,9 @@ exclude:
   - assets/ai-img
   - worker
   - tools # font-subsetting sources; outputs live in assets/fonts
+  - maya/blender # Blender scripts that render maya/img/diorama; not served
+  - maya/lab.html # isolated artifact test bench
+  - maya/img/diorama/contact.webp # render contact sheet for review; not used by the page
 
 plugins:
   - jekyll-feed

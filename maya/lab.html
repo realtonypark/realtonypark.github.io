@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Maya lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="css/maya.css">
+<style>
+  .lab-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: .5rem; align-items: center; padding: .6rem 1rem; background: var(--ink); color: var(--paper); font: 500 .75rem var(--mono); }
+  .lab-bar a { color: var(--paper); }
+  #err { white-space: pre-wrap; color: var(--cochineal); font: .8rem var(--mono); }
+</style>
+</head>
+<body>
+<div class="lab-bar"><span>LAB</span><span id="which"></span><span style="margin-left:auto" id="links"></span></div>
+<main class="column" style="padding:2rem 0">
+  <p class="eyebrow">Text before the figure, to check the reading column.</p>
+  <p>Lorem-free placeholder paragraph: the artifact below should sit naturally in a column of serif text, break out to the wide measure, and keep its caption on the reading measure.</p>
+</main>
+<figure class="artifact wide" id="fig">
+  <div class="frame"><div class="stage"></div></div>
+  <figcaption><b>Figure</b><span id="cap">Caption</span></figcaption>
+</figure>
+<main class="column"><p>Text after the figure.</p><pre id="err"></pre></main>
+<script type="module">
+  import { mountFigure } from './js/lib/mount.js';
+  const q = new URLSearchParams(location.search);
+  const id = q.get('a');
+  const fig = document.getElementById('fig');
+  document.getElementById('which').textContent = id || '(pass ?a=<artifact id>)';
+  if (q.has('dark')) fig.querySelector('.frame').classList.add('dark');
+  window.addEventListener('error', (e) => (document.getElementById('err').textContent += e.message + '\n'));
+  window.addEventListener('unhandledrejection', (e) => (document.getElementById('err').textContent += String(e.reason) + '\n'));
+  if (q.has('selftest')) {
+    const m = await import('./js/lib/maya-numerals.js');
+    document.getElementById('err').textContent = m.selfTest();
+  }
+  if (id) {
+    fig.dataset.artifact = id;
+    const mod = (await import(`./js/artifacts/${id}.js`)).default;
+    document.getElementById('cap').textContent = mod.title || id;
+    window.__handle = await mountFigure(fig);
+    window.__ready = !fig.classList.contains('failed'); // a caught mount failure is not ready
+    window.__failed = fig.classList.contains('failed');
+  }
+</script>
+</body>
+</html>
