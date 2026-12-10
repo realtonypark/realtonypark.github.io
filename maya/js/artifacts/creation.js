@@ -306,7 +306,6 @@ export default {
       // mud crumble particles
       if (refs.mudParts) refs.mudParts.innerHTML = Array.from({ length: 9 }, (_, k) => `<circle cx="${-30 + k * 8}" cy="-6" r="${2 + (k % 3)}" opacity="0"/>`).join('');
       applyAll();
-      bindMano();
     }
     function groundLine(x1, x2, gy) {
       let hatch = '', tufts = '';
@@ -432,36 +431,34 @@ export default {
     }
     grindBtn.addEventListener('click', () => { if (!state.busy) { pumpMano(false); } });
 
-    let manoDrag = null, manoBound = false;
-    function bindMano() {
-      const svgEl = svgWrap.querySelector('svg');
-      if (!svgEl || manoBound) return;
-      manoBound = true;
-      const endDrag = () => {
-        if (!manoDrag) return;
-        manoDrag = null;
-        const mano0 = refs.mano;
-        const m = mano0 ? /translate\(([-\d.]+)/.exec(mano0.getAttribute('transform') || '') : null;
-        const sx = m && Number.isFinite(+m[1]) ? +m[1] : 0;
-        tween(.3, (e) => { refs.mano?.setAttribute('transform', `translate(${sx * (1 - e)} -46)`); }, () => refs.mano?.setAttribute('transform', 'translate(0 -46)'));
-      };
-      svgEl.addEventListener('pointerdown', (ev) => {
-        if (!state.tried[2] || state.passes >= 9 || !refs.manoHit) return;
-        const r = refs.manoHit.getBoundingClientRect(), pad = 30;
-        if (ev.clientX < r.left - pad || ev.clientX > r.right + pad || ev.clientY < r.top - pad || ev.clientY > r.bottom + pad) return;
-        manoDrag = { x: ev.clientX, acc: 0, last: ev.clientX };
-        ev.preventDefault();
-      });
-      window.addEventListener('pointermove', (ev) => {
-        if (!manoDrag || !refs.mano) return;
-        const dx = ev.clientX - manoDrag.x;
-        refs.mano.setAttribute('transform', `translate(${Number.isFinite(dx) ? clamp(dx, -52, 52) : 0} -46)`);
-        manoDrag.acc += Math.abs(ev.clientX - manoDrag.last); manoDrag.last = ev.clientX;
-        if (manoDrag.acc >= 110) { manoDrag.acc = 0; manoDrag.x = ev.clientX; countPass(); }
-      });
-      window.addEventListener('pointerup', endDrag);
-      window.addEventListener('pointercancel', endDrag);
-    }
+    // The scene SVG is rebuilt on resize, so pointerdown lives on the stable wrapper.
+    let manoDrag = null;
+    const endDrag = () => {
+      if (!manoDrag) return;
+      manoDrag = null;
+      const mano0 = refs.mano;
+      const m = mano0 ? /translate\(([-\d.]+)/.exec(mano0.getAttribute('transform') || '') : null;
+      const sx = m && Number.isFinite(+m[1]) ? +m[1] : 0;
+      tween(.3, (e) => { refs.mano?.setAttribute('transform', `translate(${sx * (1 - e)} -46)`); }, () => refs.mano?.setAttribute('transform', 'translate(0 -46)'));
+    };
+    const onManoDown = (ev) => {
+      if (!state.tried[2] || state.passes >= 9 || !refs.manoHit) return;
+      const r = refs.manoHit.getBoundingClientRect(), pad = 30;
+      if (ev.clientX < r.left - pad || ev.clientX > r.right + pad || ev.clientY < r.top - pad || ev.clientY > r.bottom + pad) return;
+      manoDrag = { x: ev.clientX, acc: 0, last: ev.clientX };
+      ev.preventDefault();
+    };
+    const onManoMove = (ev) => {
+      if (!manoDrag || !refs.mano) return;
+      const dx = ev.clientX - manoDrag.x;
+      refs.mano.setAttribute('transform', `translate(${Number.isFinite(dx) ? clamp(dx, -52, 52) : 0} -46)`);
+      manoDrag.acc += Math.abs(ev.clientX - manoDrag.last); manoDrag.last = ev.clientX;
+      if (manoDrag.acc >= 110) { manoDrag.acc = 0; manoDrag.x = ev.clientX; countPass(); }
+    };
+    svgWrap.addEventListener('pointerdown', onManoDown);
+    window.addEventListener('pointermove', onManoMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
 
     function riseMaize() {
       state.tried[3] = true;
@@ -500,7 +497,10 @@ export default {
     build();
     return {
       pause, resume,
-      destroy() { destroyed = true; pause(); ro.disconnect(); },
+      destroy() {
+        destroyed = true; pause(); ro.disconnect();
+        window.removeEventListener('pointermove', onManoMove); window.removeEventListener('pointerup', endDrag); window.removeEventListener('pointercancel', endDrag);
+      },
     };
   },
 };

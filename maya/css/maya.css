@@ -126,6 +126,7 @@ a.cite:hover { color: var(--ink); background: var(--paper-3); }
 }
 .artifact figcaption b { font: 600 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); margin-right: .5rem; }
 .artifact .static { padding: 1.4rem; font-size: .95rem; color: var(--ink-2); }
+.frame.dark .static { color: rgba(243, 236, 223, .85); }
 
 /* Controls shared by artifacts */
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .8rem 1rem; border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); background: color-mix(in srgb, var(--paper) 70%, transparent); }
@@ -142,6 +143,7 @@ a.cite:hover { color: var(--ink); background: var(--paper-3); }
 .btn.maize { background: var(--maize); border-color: var(--maize-deep); color: var(--ink); }
 .frame.dark .btn { background: transparent; color: var(--paper); border-color: rgba(255, 255, 255, .25); }
 .frame.dark .btn[aria-pressed='true'], .frame.dark .btn.on { background: var(--paper); color: var(--ink); }
+.frame.dark .btn.maize { background: var(--maize); border-color: var(--maize-deep); color: var(--ink); }
 .btn:disabled { opacity: .4; cursor: default; }
 .readout { margin-left: auto; font: 500 .78rem/1.3 var(--mono); letter-spacing: .04em; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .frame.dark .readout { color: rgba(243, 236, 223, .75); }

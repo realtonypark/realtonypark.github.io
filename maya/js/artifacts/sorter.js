@@ -146,7 +146,7 @@ export default {
     const bins = {};
     Object.entries(BIN).forEach(([k, b]) => {
       const slots = el('div', { class: 's-slots' });
-      const plate = el('button', { class: 's-plate', type: 'button', onclick: () => fileSelected(k), 'aria-label': `File the selected tag under ${b.name}` }, b.name);
+      const plate = el('button', { class: 's-plate', type: 'button', onclick: (e) => fileSelected(k, e.detail === 0), 'aria-label': `File the selected tag under ${b.name}` }, b.name);
       const node = el('div', { class: 's-bin', role: 'group', 'aria-label': b.name, style: `--hue: ${b.hue}` }, plate, slots);
       bins[k] = { node, slots, plate };
     });
@@ -173,7 +173,7 @@ export default {
     const order = ['people', 'longcount', 'trade', 'kings', 'ritual', 'stelae', 'languages', 'cities', 'writing', 'maize', 'multepal'];
     const cards = order.map((id, i) => {
       const c = CARDS.find((x) => x.id === id);
-      const act = (label, to) => el('button', { class: 'btn', type: 'button', onclick: (e) => { e.stopPropagation(); kbd = false; file(c.id, to); } }, label);
+      const act = (label, to) => el('button', { class: 'btn', type: 'button', onclick: (e) => { e.stopPropagation(); kbd = false; file(c.id, to, { focus: e.detail === 0 }); } }, label);
       const acts = el('div', { class: 's-acts', hidden: true }, act('Ended', 'ended'), act('Continued', 'continued'), act('Back to tray', 'tray'));
       const tag = el('button', { class: 's-tag', type: 'button', 'aria-pressed': 'false', 'aria-keyshortcuts': 'E C T', title: 'E ended · C continued · T back to tray', onclick: () => { if (suppress) return; select(c.id); }, onkeydown: (e) => key(e, c.id) },
         el('span', { class: 's-title' }, c.title),
@@ -238,7 +238,7 @@ export default {
       sync();
       if (selected) ctx.announce(`${byId(id).title} selected. Choose Ended or Continued.`);
     }
-    function fileSelected(to) { if (selected) { kbd = false; file(selected, to); } }
+    function fileSelected(to, byKey = false) { if (selected) { kbd = false; file(selected, to, { focus: byKey }); } }
     function key(e, id) {
       if (revealed) return;
       const k = e.key.toLowerCase();
@@ -258,6 +258,18 @@ export default {
       kbd = false;
       drag = { id, x: e.clientX, y: e.clientY, on: false, pid: e.pointerId, el: byId(id).wrap };
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    // Drop a drag that never got its pointerup (the figure scrolled away, or it was torn down).
+    function cancelDrag() {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (!drag) return;
+      const d = drag; drag = null;
+      if (!d.on) return;
+      Object.assign(d.el.style, { position: '', left: '', top: '', width: '', margin: '', transform: '' });
+      d.el.classList.remove('drag');
+      d.ph.remove();
+      Object.values(bins).forEach((b) => b.node.classList.remove('over'));
+      sync();
     }
     function move(e) {
       if (!drag || e.pointerId !== drag.pid) return;
@@ -297,6 +309,9 @@ export default {
     }
 
     // ---------- verdicts ----------
+    const timers = new Set();
+    const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); };
+    const clearLater = () => { timers.forEach(clearTimeout); timers.clear(); };
     function reveal() {
       if (revealed) return;
       const before = snap();
@@ -308,14 +323,16 @@ export default {
       revealed = true; selected = null;
       flip(before);
       sync();
-      cards.forEach((c, i) => setTimeout(() => { c.wrap.classList.add('done'); c.tag.disabled = true; }, reduced ? 0 : 260 + i * 110));
+      cards.forEach((c, i) => later(() => { c.wrap.classList.add('done'); c.tag.disabled = true; }, reduced ? 0 : 260 + i * 110));
       const ended = cards.filter((c) => c.bin === 'ended').length;
       score.textContent = right === N ? `${N} of ${N} filed the way the evidence does` : `${right} of ${N} filed the way the evidence does`;
       point.innerHTML = `<b>Four things ended</b>: the title, the calendar on stone, the carved monuments, the dynastic cities. Every one of them belonged to the kings. <b>Seven carried on, changed, or began.</b><em>What ended was a political system.</em>`;
-      setTimeout(() => { tally.classList.add('on'); caveat.classList.add('look'); setTimeout(() => caveat.classList.remove('look'), 2400); }, reduced ? 0 : 260 + N * 110);
+      later(() => { tally.classList.add('on'); caveat.classList.add('look'); later(() => caveat.classList.remove('look'), 2400); }, reduced ? 0 : 260 + N * 110);
       ctx.announce(`${right} of ${N} filed the way the evidence does. ${ended} ended, all of them parts of the royal system. ${N - ended} carried on, changed, or began. What ended was a political system. Read the note on the southern lowlands below.`);
     }
     function reset() {
+      clearLater(); // a verdict animation still running must not repaint the fresh tray
+      caveat.classList.remove('look');
       const before = snap();
       revealed = false; selected = null;
       cards.forEach((c) => { where[c.id] = 'tray'; tray.append(c.wrap); c.wrap.classList.remove('done'); c.tag.disabled = false; c.moved.textContent = ''; });
@@ -327,9 +344,9 @@ export default {
     sync();
 
     return {
-      pause() { if (drag) { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); } },
+      pause() { cancelDrag(); },
       resume() {},
-      destroy() { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); controls.remove(); stage.replaceChildren(); },
+      destroy() { cancelDrag(); clearLater(); controls.remove(); stage.replaceChildren(); },
     };
   },
 };

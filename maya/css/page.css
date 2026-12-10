@@ -119,12 +119,12 @@ html:not(.js) .artifact .static, .lofi .artifact .static { display: block; }
 .lofi .opening-sub, html:not(.js) .opening-sub { color: var(--ink-2); text-shadow: none; }
 .lofi .opening-inner, html:not(.js) .opening-inner { text-shadow: none; }
 .lofi .opening-hint, .lofi .scroll-cue, html:not(.js) .scroll-cue { display: none; }
-.lofi .scene.timelapse { padding: 0; }
+.lofi .scene.timelapse, html:not(.js) .scene.timelapse { padding: 0; }
 .lofi .step { min-height: 0; padding: 0; justify-content: center !important; }
 .lofi .card { opacity: 1; transform: none; box-shadow: none; background: none; border-left: 2px solid var(--maize); border-radius: 0; margin: 0 auto 1.4rem; width: min(var(--measure), calc(100vw - 2rem)); }
 .lofi .artifact .frame > :not(.static), html:not(.js) .artifact .stage { display: none !important; }
-.lofi .hud { color: var(--ink); background: color-mix(in srgb, var(--paper) 90%, transparent); }
-html:not(.js) #diorama, html:not(.js) .hud-actions, html:not(.js) .opening-hint { display: none; }
+.lofi .hud, html:not(.js) .hud { color: var(--ink); background: color-mix(in srgb, var(--paper) 90%, transparent); }
+html:not(.js) #diorama, html:not(.js) .hud-actions, html:not(.js) .opening-hint, html:not(.js) [data-action] { display: none; }
 html:not(.js) .opening { color: var(--ink); }
 html:not(.js) .step { min-height: 0; }
 html:not(.js) .card { opacity: 1; transform: none; margin: 0 auto 1.4rem; }
@@ -145,7 +145,7 @@ html:not(.js) .card { opacity: 1; transform: none; margin: 0 auto 1.4rem; }
 
 @media print {
   #diorama, .hud, .opening-hint, .scroll-cue, .artifact .stage, .controls { display: none !important; }
-  .artifact .static { display: block; }
+  .artifact .static, .artifact.mounted:not(.failed) figcaption { display: block; }
   body { background: #fff; }
   .opening { color: var(--ink); min-height: 0; }
 }

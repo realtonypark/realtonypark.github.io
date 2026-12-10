@@ -114,7 +114,9 @@ export function createSound() {
       clearTimeout(timer);
       clearTimeout(suspendTimer);
       const now = audio.currentTime;
-      master.gain.cancelAndHoldAtTime(now);
+      // Firefox has no cancelAndHoldAtTime; pin the current value by hand there.
+      if (master.gain.cancelAndHoldAtTime) master.gain.cancelAndHoldAtTime(now);
+      else { const v = master.gain.value; master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(v, now); }
       master.gain.linearRampToValueAtTime(enabled ? 1 : 0, now + 1.5);
       if (enabled) {
         audio.resume();

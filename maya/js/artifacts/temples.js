@@ -100,19 +100,21 @@ export default {
     const tween = (dur, fn, done) => {
       if (reduced || dur <= 0) { fn(1); done?.(); return () => {}; }
       let t0 = 0, id = 0, dead = false;
-      const cancel = () => { dead = true; cancelAnimationFrame(id); cancels.delete(cancel); };
+      const cancel = () => { dead = true; cancelAnimationFrame(id); cancels.delete(finish); };
+      const finish = () => { if (dead) return; cancel(); fn(1); done?.(); }; // jump to the end state
       const step = (now) => {
         if (dead) return;
         t0 ||= now;
         const p = clamp((now - t0) / dur);
         fn(p);
-        if (p < 1) id = requestAnimationFrame(step); else { cancels.delete(cancel); done?.(); }
+        if (p < 1) id = requestAnimationFrame(step); else { cancels.delete(finish); done?.(); }
       };
       id = requestAnimationFrame(step);
-      cancels.add(cancel);
+      cancels.add(finish);
       return cancel;
     };
-    const stopAll = () => { [...cancels].forEach((c) => c()); };
+    // Settle every running animation at its end state, so a paused figure is never left half-raised.
+    const stopAll = () => { [...cancels].forEach((finish) => finish()); };
 
     function defs(svg, W, H) {
       const d = S('defs');
@@ -342,13 +344,15 @@ export default {
         if (p > .8) it.lab.setAttribute('opacity', 1);
       }, () => it.lab.setAttribute('opacity', 1));
     }
+    let cancelSelect = () => {};
     function select(i) {
+      cancelSelect(); // a newer pick replaces the one still gliding
       const from = reading, to = TEMPLES[i].h;
       sel = i;
       if (refs) {
         const r = refs;
         r.line.setAttribute('d', `M${r.rr + 54} 0H${r.items[i].apexX - 3}`);
-        tween(from === to ? 0 : 520 + Math.abs(to - from) * 14, (p) => {
+        cancelSelect = tween(from === to ? 0 : 520 + Math.abs(to - from) * 14, (p) => {
           const v = lerp(from, to, ease.inOut(p));
           reading = v; placeReading(v, i);
         });

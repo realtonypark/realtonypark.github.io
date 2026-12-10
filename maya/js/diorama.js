@@ -51,7 +51,7 @@ export function createDiorama(root, { reducedMotion = false } = {}) {
   const gl = glCanvas.getContext('webgl2', { antialias: false, premultipliedAlpha: false, alpha: false });
 
   const state = {
-    set: null, anchors: null, imgW: 2560, imgH: 1440,
+    set: null, gen: 0, anchors: null, imgW: 2560, imgH: 1440, wanted: new Set(),
     a: 'e7', b: 'e7', mix: 0, fog: 1, fogTarget: 1,
     pointer: [0, 0], drift: [0, 0], running: false, raf: 0, t: 0, w: 1, h: 1, dpr: 1,
     labels: new Map(), smoke: [], fogCleared: false, onFogCleared: null,
@@ -111,9 +111,10 @@ export function createDiorama(root, { reducedMotion = false } = {}) {
   // Keep at most 3 era textures on the GPU (phones), loading on demand.
   async function ensure(era) {
     if (!gl || !state.set) return;
+    const gen = state.gen;
     let c = cache.get(era);
     if (!c) { c = { p: loadImage(`${BASE}${state.set}-${era}.webp`).catch(() => null), tex: null }; cache.set(era, c); }
-    const img = await c.p; if (!img) return;
+    const img = await c.p; if (!img || gen !== state.gen) return; // the orientation changed while this loaded
     if (!c.tex) { c.tex = makeTex(); upload(c.tex, img); state.imgW = img.naturalWidth; state.imgH = img.naturalHeight; }
     evict();
   }
@@ -126,14 +127,23 @@ export function createDiorama(root, { reducedMotion = false } = {}) {
   }
   const texFor = (era) => cache.get(era)?.tex || tex.blank;
 
+  // Without WebGL the <picture> fallback is the scene: overlays must use the aspect of the frame it picked.
+  const fallback = root.querySelector('.diorama-fallback');
+  if (!gl && fallback) {
+    const sync = () => { if (fallback.naturalWidth) { state.imgW = fallback.naturalWidth; state.imgH = fallback.naturalHeight; placeLabels(); } };
+    fallback.addEventListener('load', sync); // fires again when the portrait or landscape source changes
+    sync();
+  }
+
   // ---- Layout ----
   function chooseSet() {
     const set = innerWidth / innerHeight >= 1 ? 'land' : 'port';
     if (set === state.set) return;
-    state.set = set;
-    for (const c of cache.values()) if (c.tex) gl.deleteTexture(c.tex);
+    state.set = set; state.gen++;
+    const gen = state.gen;
+    if (gl) for (const c of cache.values()) if (c.tex) gl.deleteTexture(c.tex);
     cache.clear();
-    if (gl) loadImage(`${BASE}${set}-depth.webp`).then((img) => { upload(depthTex, img); state.hasDepth = true; }).catch(() => {});
+    if (gl) loadImage(`${BASE}${set}-depth.webp`).then((img) => { if (gen === state.gen) { upload(depthTex, img); state.hasDepth = true; } }).catch(() => {});
     ensure(state.a); ensure(state.b);
     placeLabels();
   }
@@ -167,7 +177,7 @@ export function createDiorama(root, { reducedMotion = false } = {}) {
     return f && [f.x, f.y];
   }
   function setLabels(list) { // [{ key, anchor, title }]
-    const wanted = new Set(list.map((l) => l.key));
+    const wanted = state.wanted = new Set(list.map((l) => l.key));
     for (const [k, node] of state.labels) if (!wanted.has(k)) node.classList.remove('on');
     for (const l of list) {
       let node = state.labels.get(l.key);
@@ -176,7 +186,7 @@ export function createDiorama(root, { reducedMotion = false } = {}) {
         node.textContent = l.title; node.dataset.anchor = l.anchor;
         labelRoot.append(node); state.labels.set(l.key, node);
       }
-      requestAnimationFrame(() => node.classList.add('on'));
+      requestAnimationFrame(() => { if (state.wanted.has(l.key)) node.classList.add('on'); }); // a later call may have dropped it
     }
     placeLabels();
   }

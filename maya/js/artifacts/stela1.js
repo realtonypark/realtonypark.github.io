@@ -291,7 +291,7 @@ export default {
     listen('pointerdown', (e) => {
       if (active || finished || e.button !== 0) return;
       const [x, y] = position(e);
-      const piece = records.findLast((candidate) => {
+      const piece = [...records].reverse().find((candidate) => {
         if (candidate.fitted || candidate.move) return false;
         const dx = x - candidate.x, dy = y - candidate.y, angle = candidate.angle;
         const u = dx * Math.cos(angle) + dy * Math.sin(angle);

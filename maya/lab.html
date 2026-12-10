@@ -44,7 +44,8 @@
     const mod = (await import(`./js/artifacts/${id}.js`)).default;
     document.getElementById('cap').textContent = mod.title || id;
     window.__handle = await mountFigure(fig);
-    window.__ready = true;
+    window.__ready = !fig.classList.contains('failed'); // a caught mount failure is not ready
+    window.__failed = fig.classList.contains('failed');
   }
 </script>
 </body>

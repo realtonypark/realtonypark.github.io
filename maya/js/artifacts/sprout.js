@@ -282,14 +282,14 @@ export default {
     const pause = () => { cancelAnimationFrame(raf); raf = 0; };
     const resume = () => ensureLoop();
 
-    let roPending = false;
-    const ro = new ResizeObserver(() => { if (roPending) return; roPending = true; requestAnimationFrame(() => { roPending = false; const w = stage.clientWidth; if (w && Math.abs(w - W) > 2) build(); }); });
+    let roPending = false, roRaf = 0;
+    const ro = new ResizeObserver(() => { if (roPending) return; roPending = true; roRaf = requestAnimationFrame(() => { roPending = false; const w = stage.clientWidth; if (!destroyed && w && Math.abs(w - W) > 2) build(); }); });
     ro.observe(stage);
     build();
     ensureLoop();
     return {
       pause, resume,
-      destroy() { destroyed = true; pause(); ro.disconnect(); },
+      destroy() { destroyed = true; pause(); ro.disconnect(); cancelAnimationFrame(roRaf); },
     };
   },
 };

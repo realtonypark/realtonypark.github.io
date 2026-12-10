@@ -474,6 +474,7 @@ export default {
       payoff.textContent = s > 3.6 ? MODES[mode].payoff : '';
     };
 
+    let swapTimer = 0;
     const showStep = (k, announce = true) => {
       shownStep = k;
       const st = MODES[mode].steps[k];
@@ -482,8 +483,9 @@ export default {
         body.textContent = st.text;
         step.classList.remove('swap');
       };
+      clearTimeout(swapTimer); // a quicker scrub replaces the swap still waiting
       if (ctx.reducedMotion) apply();
-      else { step.classList.add('swap'); setTimeout(apply, 180); }
+      else { step.classList.add('swap'); swapTimer = setTimeout(apply, 180); }
       [...ticks.children].forEach((t, i) => { t.textContent = MODES[mode].steps[i].when; t.classList.toggle('on', i === k); });
       scrub.setAttribute('aria-valuetext', `Step ${k + 1} of 5: ${st.title}`);
       if (announce) ctx.announce(`${st.title}. ${st.text}`);

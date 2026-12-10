@@ -16,7 +16,8 @@ export function jdn(year, month = 7, day = 1) {
 }
 
 // Signed display year (negative = BC, no year zero) to astronomical year.
-export const astro = (displayYear) => (displayYear < 0 ? displayYear + 1 : displayYear);
+// The calendar has no year zero, so a stray 0 counts as AD 1.
+export const astro = (displayYear) => (displayYear < 0 ? displayYear + 1 : displayYear || 1);
 
 export function longCount(julianDay) {
   let d = julianDay - CREATION_JDN;
@@ -30,7 +31,7 @@ export const formatLongCount = (lc) => lc.join('.');
 export const LAST_LONG_COUNT = [10, 4, 0, 0, 0];
 
 export function formatYear(displayYear) {
-  return displayYear < 0 ? `${-displayYear} BC` : `AD ${displayYear}`;
+  return displayYear < 0 ? `${-displayYear} BC` : `AD ${displayYear || 1}`;
 }
 
 // One bar-and-dot numeral (0–19) as an SVG group, drawn in a unit box of width 1 and height `rows` (auto).

@@ -40,17 +40,21 @@ function setLofi(on) {
   root.classList.toggle('lofi', on);
   try { localStorage.setItem('maya-lofi', on ? '1' : '0'); } catch (e) {}
   $$('[data-action="lofi"]').forEach((b) => b.setAttribute('aria-pressed', on));
-  on ? dio?.stop() : dio?.start();
+  update(); // show or hide the diorama and start or stop its loop
 }
 $$('[data-action="lofi"]').forEach((b) => b.addEventListener('click', () => setLofi(!root.classList.contains('lofi'))));
 $$('[data-action="lofi"]').forEach((b) => b.setAttribute('aria-pressed', root.classList.contains('lofi')));
 
 // ---------- Sound (lazy) ----------
+// Fetch the module at idle so the click that creates the AudioContext is still inside its user gesture.
+let soundModule = null;
+const loadSound = () => (soundModule ??= import('./sound.js'));
+(window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => loadSound().catch(() => {}));
 let sound = null;
 $('[data-action="sound"]').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
   try {
-    sound ??= (await import('./sound.js')).createSound();
+    sound ??= (await loadSound()).createSound();
     const on = btn.getAttribute('aria-pressed') !== 'true';
     sound.toggle(on);
     btn.setAttribute('aria-pressed', on);
@@ -103,7 +107,9 @@ function update() {
   if (oRect.bottom < vh * .5) dio.clearFog(); // the fog belongs to the opening only
   const showTime = tRect.top < vh && tRect.bottom > 0;
   const lofi = root.classList.contains('lofi');
-  dioEl.classList.toggle('on', !lofi && (showOpening || showTime));
+  const live = !lofi && (showOpening || showTime);
+  dioEl.classList.toggle('on', live);
+  live ? dio.start() : dio.stop(); // no WebGL or canvas work while the diorama is off screen
   hud.classList.toggle('paper', lofi || !(oRect.bottom > 60 || (tRect.top < 60 && tRect.bottom > 60)));
 
   let year = null, era = null;
@@ -144,7 +150,7 @@ const clock = (() => {
     if (y === null) { yEl.textContent = 'Mythic time'; clockEl.title = 'Popol Vuh'; lcEl.replaceChildren(); lastLc = ''; return; }
     const now = new Date().getFullYear();
     yEl.textContent = formatYear(Math.min(y, now));
-    const frozen = y > 909;
+    const frozen = y >= 909; // the last monument date is 10.4.0.0.0, in 909
     const lc = frozen ? LAST_LONG_COUNT : longCountForYear(y);
     const key = lc.join('.') + frozen;
     if (key !== lastLc) {

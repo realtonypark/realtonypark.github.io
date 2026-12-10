@@ -49,8 +49,17 @@ export function fitCanvas(parent, { aspect = null, maxDpr = 2 } = {}) {
   };
   const ro = new ResizeObserver(resize);
   ro.observe(parent);
+  // Moving a window between screens changes the pixel ratio without changing the CSS box.
+  let dprQuery = null;
+  const onDpr = () => { resize(); watchDpr(); };
+  const watchDpr = () => {
+    dprQuery?.removeEventListener('change', onDpr);
+    dprQuery = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+    dprQuery.addEventListener('change', onDpr);
+  };
+  watchDpr();
   resize();
-  state.destroy = () => { ro.disconnect(); canvas.remove(); };
+  state.destroy = () => { ro.disconnect(); dprQuery.removeEventListener('change', onDpr); canvas.remove(); };
   return state;
 }
 

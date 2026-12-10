@@ -670,6 +670,7 @@ function webgl(canvas, maps) {
   gl.attachShader(prog, shader(gl.VERTEX_SHADER, VERT));
   gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FRAG));
   gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -697,6 +698,15 @@ function webgl(canvas, maps) {
     },
     destroy() { gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
+}
+
+// A canvas that has held a WebGL context can never give a 2D one, so test WebGL on a throwaway canvas first.
+function makeRenderer(canvas, maps) {
+  try {
+    const probe = webgl(document.createElement('canvas'), maps);
+    if (probe) { probe.destroy(); return webgl(canvas, maps); }
+  } catch (err) { console.warn('[maya] stela: WebGL failed, drawing in software', err); }
+  return software(canvas, maps);
 }
 
 // Without WebGL: the same lighting on the CPU, without cast shadows.
@@ -1023,7 +1033,7 @@ export default {
 
     carve().then((stoneData) => bake(stoneData, pal)).then((maps) => {
       if (!alive) return;
-      renderer = webgl(canvas, maps) || software(canvas, maps);
+      renderer = makeRenderer(canvas, maps);
       if (!ctx.reducedMotion) intro = { t: 0, from: [-90, 1100] };
       fit();
       if (!visible) run.stop();

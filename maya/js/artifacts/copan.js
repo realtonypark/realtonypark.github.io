@@ -286,6 +286,7 @@ export default {
     // ---------- play ----------
     function startPlay() {
       if (year >= Y1) set(Y0);
+      acc = year; // the clock starts from the year on screen: after a replay or a scrub back
       playing = true; playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true');
       nextHold = holds.findIndex((h) => h > year); if (nextHold < 0) nextHold = holds.length;
       lastT = performance.now(); holdUntil = 0;
