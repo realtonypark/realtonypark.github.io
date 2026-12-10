@@ -43,7 +43,9 @@ const frameBase = deskPoint(595, 65);
 const photoFrame = { width: 158, height: 91, lean: 0.14, thickness: 5 };
 const latteBase = deskPoint(133, 45);
 const vaseBase = deskPoint(743, 155);
-const labBase = [293, 121];
+const labBase = [310, 146];
+const labSize = 184;
+const labFramesPerRow = 6;
 
 function keyPoint(u, depth) {
   const part = (depth - keybed.back) / (keybed.front - keybed.back);
@@ -609,113 +611,23 @@ function icedLatte(paint) {
   line('M-15 -4 Q-1 .4 13 -4.5 M-11.5 -1.5 Q.4 .7 10.2 -2.5', '#f4e2babc', 0.75);
 }
 
-function freeFlier(paint) {
-  const { ctx, fill, line, ellipse, gradient, clipped } = paint;
-  const panel = [[5, -4], [36, -11], [62, -82], [31, -75]];
-  const cell = (u, v) => between(between(panel[0], panel[1], u), between(panel[3], panel[2], u), v);
-  const solar = polygon(...panel);
-  line('M-1 9 L18 3 25 -8', '#263442', 5.2);
-  line('M-2 8 L16 1 23 -8', '#adb8bc', 1.35);
-  line('M20 -3 L24 -2 M21 -5 L25 -4', '#c09a6e', 0.65);
-  fill(polygon(panel[2], [64, -81.4], [38.2, -10.1], [36.1, -9.6], panel[1]),
-    gradient(panel[2], panel[1], [[0, '#a9b6ba'], [0.45, '#475967'], [1, '#222d39']]));
-  fill(solar, gradient(panel[3], panel[1], [
-    [0, '#425b79'], [0.29, '#283f61'], [0.52, '#1d2b47'], [0.74, '#12203b'], [1, '#1c2b46'],
-  ]));
-  for (let row = 0; row < 4; row++) {
-    for (let column = 0; column < 6; column++) {
-      const v = row / 4;
-      const u = column / 6;
-      const tile = polygon(cell(u + 0.009, v + 0.01), cell(u + 0.157, v + 0.01),
-        cell(u + 0.157, v + 0.237), cell(u + 0.009, v + 0.237));
-      const colors = ['#284e748c', '#48658f49', '#152c4a9a', '#26375893'];
-      fill(tile, colors[(row * row + column * 3 + row * column) % colors.length]);
-      line(`M${cell(u + 0.022, v + 0.025)} L${cell(u + 0.14, v + 0.025)}`, '#8296b25e', 0.34);
-      for (const trace of [0.038, 0.075, 0.112]) {
-        line(`M${cell(u + trace, v + 0.028)} L${cell(u + trace, v + 0.219)}`, '#88a1c74b', 0.18);
-      }
-      line(`M${cell(u + 0.025, v + 0.121)} L${cell(u + 0.139, v + 0.121)}`, '#b9c8d65a', 0.21);
-    }
+function drawFreeFlier(ctx, lab, x, seconds, animate) {
+  if (!lab.still.naturalWidth) return;
+  const y = labBase[1];
+  const left = x - labSize / 2 + (animate ? Math.sin(seconds * 0.47) * 4 : 0);
+  const top = y - labSize / 2 + (animate ? Math.sin(seconds * 0.7) * 3 : 0);
+  const atlas = lab.frames;
+  if (animate && atlas.complete && atlas.naturalWidth) {
+    // The atlas holds an eased turn. Reverse it at each endpoint for a seamless loop.
+    const tile = atlas.naturalWidth / labFramesPerRow;
+    const last = labFramesPerRow ** 2 - 1;
+    const step = Math.floor(seconds * 12) % (2 * last);
+    const index = last - Math.abs(step - last);
+    ctx.drawImage(atlas, index % labFramesPerRow * tile, Math.floor(index / labFramesPerRow) * tile,
+      tile, tile, left, top, labSize, labSize);
+  } else {
+    ctx.drawImage(lab.still, left, top, labSize, labSize);
   }
-  line(solar, '#a5adb6', 1.2);
-  line(`M${panel[3]} L${panel[2]} L${panel[1]}`, '#c2c4b8', 0.74);
-  for (const v of [0.25, 0.5, 0.75]) line(`M${cell(0, v)} L${cell(1, v)}`, '#aeb8c693', 0.57);
-
-  const front = [[-44, 12], [3, 8], [3, 50], [-44, 55]];
-  const side = [front[1], [34, -1], [34, 40], front[2]];
-  const top = [front[0], [-13, 3], side[1], front[1]];
-  const chassis = polygon(...front);
-  fill(polygon([-37, 55], [0, 50], [25, 43], [27, 51], [2, 60], [-36, 63]),
-    gradient([-35, 54], [25, 60], [[0, '#788389'], [0.45, '#3d4a57'], [1, '#222a31']]));
-  fill('M-34 57 L-2 53 V58 L-34 61Z M4 54 L24 47 24 49 4 56Z', '#222a33');
-  line('M-36 58 L2 54 26 47 M-31 56 V62 M-14 54 V60 M3 53 V58', '#a1a391', 0.92);
-  for (const x of [-30, -24, -18, -9]) line(`M${x},${59 - (x + 30) * 0.12} l4,-0.45`, '#656e73', 0.5);
-  fill(polygon(...top), gradient(top[0], top[2], [[0, '#dedbcb'], [0.52, '#a4aba7'], [1, '#646f78']]));
-  fill('M-33 11 L-9 4 5 3 -18 10Z', '#e7dbbe7d');
-  fill('M11 7 L22 3 30 2 19 5Z', '#7c8990');
-  fill(polygon(...side), gradient(side[0], side[2], [[0, '#819098'], [0.45, '#505d68'], [1, '#252f3b']]));
-  fill(chassis, gradient(front[0], front[2], [
-    [0, '#d4d3bf'], [0.15, '#b9c0b5'], [0.52, '#9ba9ac'], [0.79, '#82919a'], [1, '#6d7e8a'],
-  ]));
-  clipped(chassis, () => {
-    const rand = random(426);
-    for (let i = 0; i < 127; i++) {
-      const x = -44 + rand() * 47;
-      const y = 8 + rand() * 48;
-      line(`M${x},${y} l${0.45 + rand() * 4},-0.25`, i % 2 ? '#eeead84f' : '#43556346', 0.37);
-    }
-  });
-  fill('M-44 12 L3 8 1.8 11 -42 15Z', '#ece1c685');
-  fill('M-44 53 L3 48 V50 L-44 55Z', '#465461c7');
-  fill('M3 8 L5 9 5 49 3 50Z', '#404d5c');
-  line(chassis, '#d1d0bf', 0.88);
-  line('M3 9 L34 0 V40 L3 50 M-42 13 L2 9', '#cad1c28e', 0.68);
-  fill('M-39 19 L-2 15 -1 44 -37 49 -39 47Z', '#4b5962');
-  fill('M-38 20 L-3 16 V44 L-38 48Z', '#93a09d');
-  fill('M-37 21 L-4 17 V43 L-37 47Z',
-    gradient([-37, 21], [-3, 46], [[0, '#c2c9ba'], [0.48, '#929fa1'], [1, '#6c7e8b']]));
-  line('M-37 46 V21 L-4 17 M-36 47 L-4 43 V18', '#dfe0cd99', 0.62);
-  line('M-32 43 L-23 42 M-18 20 L-11 19 M-32 24 L-26 23', '#e5dfbf80', 0.35);
-  fill('M7.5 12 L22 8 24 10 V25 L9 30 7.5 27Z', '#292f38');
-  fill('M7.5 12 L22 8 23 9.3 8.3 13.2Z', '#a7afb0');
-  fill('M8.3 13 L22.6 9.3 V23.8 L8.3 27.9Z', '#596b79');
-  fill('M9.4 14.1 L21.5 10.9 V22.2 L9.4 25.7Z', '#283744');
-  for (let i = 0; i < 6; i++) {
-    const y = 15 + i * 1.51;
-    line(`M10,${y} l10.8,-2.9`, '#a2b2b6b0', 0.46);
-    line(`M10,${y + 0.48} l10.8,-2.9`, '#263541', 0.44);
-  }
-  fill('M12 32 L27 27 30 26.5 V39 L14 44 12 42Z', '#263644');
-  fill('M12 32 L27 27 V39 L12 44Z',
-    gradient([12, 32], [26, 38], [[0, '#8499a4'], [0.6, '#60727f'], [1, '#384959']]));
-  line('M13.3 33 L25.8 28.6 V38 L13.3 42.2Z', '#c1beb58c', 0.52);
-  line('M15 35 L24 32 M15 37 L22 34.7 M15 39 L20 37.3', '#272d3888', 0.33);
-  line('M29 6 l1 11 q5 1 5 7', '#292f3b', 2.25);
-  line('M29 6 l1 11 q5 1 5 7', '#b88053', 1.02);
-  line('M29 6 l1 11 q3 0.5 4 4', '#e8aa6eab', 0.45);
-
-  for (const [x, y] of [[-40, 16], [-1, 12], [-40, 50], [-1, 46], [7, 11], [31, 4], [30, 38]]) {
-    ellipse(x + 0.16, y + 0.31, 1.51, 1.47, '#29374696');
-    ellipse(x, y, 1.17, 1.24, '#667580');
-    line(`M${x - 0.52},${y + 0.44} l1.15,-0.94`, '#c4c5af', 0.38);
-  }
-  line('M-30 7 V-3 M-32 -3 H-28', '#9aabae', 1.17);
-  ellipse(-30, -3.9, 2.25, 0.92, '#c9cec4');
-  line('M-30 6.4 V-3.6', '#e1dec9', 0.51);
-  ctx.save();
-  ctx.translate(-33, 29);
-  ctx.rotate(-0.1);
-  ctx.font = '600 4.95px system-ui, sans-serif';
-  ctx.fillStyle = '#283a47';
-  ctx.fillText('TARS', 0, 0);
-  ctx.restore();
-  ellipse(-11.6, 34.85, 5.4, 4.94, '#394b5a8f', -0.15);
-  ellipse(-12, 34, 5.02, 4.61, gradient([-16, 30], [-8, 38], [[0, '#c0ceca'], [0.37, '#738e9b'], [1, '#344451']]), -0.16);
-  ellipse(-12, 34, 4.03, 3.54, '#21303c', -0.16);
-  ellipse(-12, 34, 2.65, 2.33, gradient([-14, 32], [-10, 37], [[0, '#526f87'], [0.55, '#1a314d'], [1, '#162331']]), -0.15);
-  ellipse(-12.9, 33.03, 1.1, 0.43, '#acd2dbbe', -0.36);
-  ellipse(-11.2, 34.95, 0.35, 0.27, '#83a6c5b6');
-  ellipse(-29, 39, 0.88, 0.81, '#d2b882');
 }
 
 function typewriter(paint) {
@@ -1229,7 +1141,7 @@ function writerAction(seconds) {
   };
 }
 
-function prepareScene(canvas, photo, labOffset) {
+function prepareScene(canvas, photo, lab, labOffset) {
   const scale = canvas.width / width;
   const background = layer(width, height, scale);
   const foreground = layer(width, height, scale);
@@ -1249,14 +1161,6 @@ function prepareScene(canvas, photo, labOffset) {
     placed(part, [writerOffset, 0], 1, (paint) => writerStatic(paint, fabric)));
   const flowers = prepareBouquet(scale);
   const labX = labBase[0] + labOffset;
-  const lab = layer(124, 153, scale);
-  lab.ctx.save();
-  lab.ctx.translate(54, 85);
-  freeFlier(lab);
-  lab.ctx.restore();
-  lab.ctx.globalCompositeOperation = 'source-atop';
-  lab.ctx.fillStyle = '#0b0d143d';
-  lab.ctx.fillRect(0, 0, 124, 153);
 
   return (seconds, animate = true) => {
     const pose = writerAction(seconds % duration);
@@ -1269,10 +1173,7 @@ function prepareScene(canvas, photo, labOffset) {
     art.ctx.drawImage(background.ctx.canvas, 0, 0, width, height);
     art.wash(lightX, lightY, 236, '#d67823', 0.3 * pose.light);
     if (animate) shootingStar(art, seconds);
-    placed(art, [labX + Math.sin(seconds * 0.47) * 4, labBase[1] + Math.sin(seconds * 0.7) * 3], 0.82, (paint) => {
-      paint.ctx.rotate(Math.sin(seconds * 0.53 - 0.2) * 0.048);
-      paint.ctx.drawImage(lab.ctx.canvas, -54, -85, 124, 153);
-    });
+    drawFreeFlier(art.ctx, lab, labX, seconds, animate);
     room.ctx.globalCompositeOperation = 'copy';
     room.ctx.drawImage(foreground.ctx.canvas, 0, 0, width, height);
     room.ctx.globalCompositeOperation = 'source-over';
@@ -1343,22 +1244,14 @@ function objectCloseUp(key) {
   const descriptions = {
     latte: 'A clear glass with espresso, milk, and ice',
     flowers: 'White and purple flowers in a clear glass vase',
-    tars: 'A Tars Discovery free-flier with a metal enclosure and a blue solar array',
   };
-  if (key === 'tars') {
-    for (const [x, y] of [[30, 46], [270, 30], [64, 181], [287, 151], [239, 209], [116, 44]]) {
-      paint.ellipse(x, y, 0.55, 0.55, '#e3e7ff83');
-    }
-    placed(paint, [153, 138], 1.43, freeFlier);
-  } else {
-    ctx.save();
-    ctx.translate(160, 203);
-    ctx.scale(1, 0.18);
-    wash(0, 0, 124, '#5d4d45', 0.53);
-    ctx.restore();
-    if (key === 'latte') placed(paint, [160, 204], 2.85, icedLatte);
-    else placed(paint, [160, 204], 1.13, prepareBouquet(scale * 1.13), 0, 0);
-  }
+  ctx.save();
+  ctx.translate(160, 203);
+  ctx.scale(1, 0.18);
+  wash(0, 0, 124, '#5d4d45', 0.53);
+  ctx.restore();
+  if (key === 'latte') placed(paint, [160, 204], 2.85, icedLatte);
+  else placed(paint, [160, 204], 1.13, prepareBouquet(scale * 1.13), 0, 0);
   ctx.canvas.setAttribute('role', 'img');
   ctx.canvas.setAttribute('aria-label', descriptions[key]);
   return ctx.canvas;
@@ -1367,8 +1260,9 @@ function objectCloseUp(key) {
 const hotspots = {
   space: { bounds: [0, 0, width, height] },
   tars: {
-    bounds: [labBase[0] - 47, labBase[1] - 74, 107, 133],
-    clip: 'polygon(4% 51%, 39% 43%, 64% 5%, 100% 0%, 78% 53%, 78% 84%, 39% 98%, 2% 97%)',
+    bounds: [labBase[0] - 74, labBase[1] - 96, 145, 181],
+    // Include both ends of the turn plus the small drift on either axis.
+    clip: 'polygon(48% 0%, 91% 0%, 94% 14%, 74% 55%, 79% 92%, 66% 100%, 6% 100%, 1% 61%, 33% 48%)',
   },
   latte: { bounds: [latteBase[0] - 28, latteBase[1] - 64, 56, 68] },
   writing: {
@@ -1406,6 +1300,7 @@ const detailTitle = document.getElementById('tinkering-detail-title');
 const detailBody = detail.querySelector('.tinkering-detail-content');
 const detailCache = new Map();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const lab = { still: new Image(), frames: new Image() };
 let paint;
 let photo;
 let inView = false;
@@ -1428,6 +1323,7 @@ function tick(now) {
 function syncPlayback() {
   if (!paint) return;
   if (inView && !document.hidden && !motion.matches && !detail.open) {
+    if (lab.still.naturalWidth && !lab.frames.src) lab.frames.src = banner.dataset.labFrames;
     if (!frame) frame = requestAnimationFrame(tick);
   } else {
     if (frame) cancelAnimationFrame(frame);
@@ -1446,7 +1342,7 @@ function placeBanner() {
 }
 
 function renderScene() {
-  paint = prepareScene(banner, photo, labHorizontalOffset());
+  paint = prepareScene(banner, photo, lab, labHorizontalOffset());
   paint(motion.matches ? 7.25 : elapsed, !motion.matches);
 }
 
@@ -1474,7 +1370,6 @@ function getDetail(key) {
   const template = document.getElementById(`tinkering-${key}-template`);
   if (template) {
     element = template.content.firstElementChild.cloneNode(true);
-    if (key === 'tars') element.prepend(objectCloseUp(key));
   } else if (key === 'writing') {
     element = writingList();
   } else {
@@ -1598,19 +1493,21 @@ motion.addEventListener('change', () => {
 placeBanner();
 mobile.addEventListener('change', placeBanner);
 
-// Invisible banners never fetch the photo or start the animation.
+// Invisible banners never fetch scene art or start the animation.
 const visibility = new IntersectionObserver(async ([entry]) => {
   inView = entry.isIntersecting;
   if (!inView && detail.open && !banner.offsetWidth) detail.close();
   if (inView && !photo) {
     photo = new Image();
     photo.src = banner.dataset.moneyball;
-    // Keep the illustration available if the photo cannot be loaded.
-    await photo.decode().catch(() => {});
+    lab.still.src = banner.dataset.labStill;
+    // The writer can render even if either image fails.
+    await Promise.allSettled([photo.decode(), lab.still.decode()]);
     renderScene();
     if (typeof detail.showModal === 'function') {
       for (const button of objects) {
         if (button.dataset.object === 'photo' && !photo.naturalWidth) continue;
+        if (button.dataset.object === 'tars' && !lab.still.naturalWidth) continue;
         button.hidden = false;
       }
     }
