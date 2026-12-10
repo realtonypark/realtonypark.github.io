@@ -329,7 +329,6 @@ def palette(era, land):
         'poles': flat('poles', '#5b4632', 0.85),
         'thatch': thatch('thatch', 0.0),
         'thatch_old': thatch('thatch_old', 1.0),
-        'ember': emission('ember', '#ff6a20', 6.0),
         'fire': emission('fire', '#ff8a3a', 40.0),
         'plaster': plaster(f'plaster_{era}', '#cdc1a6', w),
         'floor': plaster(f'floor_{era}', '#8f8673', min(1.0, w + 0.2), '#6a6652'),

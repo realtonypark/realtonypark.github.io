@@ -165,6 +165,9 @@ def compute(sites, era):
             central = np.hypot((X - T.PLAZA[0] - 4) / 46, (Y - T.PLAZA[1] + 16) / 62) < 1
         cleared = (st == 1) | clear_lot | central
         last[cleared] = e
+        # fallow is part of the milpa cycle: cropped within the last era and now regrowing, never old forest
+        fallow = st == 2
+        last[fallow] = np.maximum(last[fallow], e - 1)
         if e == era:
             field = (st == 1).astype(float)
             stage = np.choose(np.searchsorted([0.14, 0.62, 0.82], cells['hash'][:, (era + 3) % 8])[cid],

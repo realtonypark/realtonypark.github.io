@@ -30,6 +30,7 @@ EAST_H = {2: 0.9, 3: 1.4, 4: 2.0, 5: 2.0, 6: 2.0}
 
 
 def z0():
+    """Plateau ground level. Buildings stand at plaza-floor level (z0 + 0.6) with bases sunk to z0 - 0.3."""
     return T.height(PX, PY)
 
 
@@ -52,7 +53,7 @@ def _stairs(bm, cx, cy, zb, h, width, run, direction):
         depth = run * (n - k) / n
         ox, oy = cx + dx * depth / 2, cy + dy * depth / 2
         sx, sy = (width, depth) if dx == 0 else (depth, width)
-        C.box(bm, ox, oy, zb - 0.3, sx, sy, top + 0.3)
+        C.box(bm, ox, oy, zb - 0.9, sx, sy, top + 0.9)   # base 0.3 m into the plateau (zb = plaza level)
 
 
 def _finish(name, bm, coll, mat, bevel=0.12):
@@ -81,8 +82,8 @@ def _west_pyramid(coll, mats, era):
     sx, sy = (12, 11) if era == 2 else (18, 17)
     th = h / tiers
     for k in range(tiers):
-        _frustum(bm, WEST_PYR[0] - k * 0.4, WEST_PYR[1], z + k * th - (0.3 if k == 0 else 0),
-                 sx - k * 3.4, sy - k * 3.4, th + (0.3 if k == 0 else 0.05), 0.35)
+        _frustum(bm, WEST_PYR[0] - k * 0.4, WEST_PYR[1], z + k * th - (0.9 if k == 0 else 0),
+                 sx - k * 3.4, sy - k * 3.4, th + (0.9 if k == 0 else 0.05), 0.35)
     _stairs(bm, WEST_PYR[0] + (sx - 3.4 * (tiers - 1)) / 2 - 0.4, WEST_PYR[1], z, h, 5.0,
             (sx - (sx - 3.4 * (tiers - 1))) / 2 + 1.2, (1, 0))
     _finish('west_pyramid', bm, coll, mats['plaster'])
@@ -92,7 +93,7 @@ def _east_platform(coll, mats, era):
     h = EAST_H[era]
     z = z0() + 0.6
     bm = bmesh.new()
-    _frustum(bm, EAST_PLAT[0], EAST_PLAT[1], z - 0.3, 9, 32 if era >= 3 else 20, h + 0.3, 0.3)
+    _frustum(bm, EAST_PLAT[0], EAST_PLAT[1], z - 0.9, 9, 32 if era >= 3 else 20, h + 0.9, 0.3)
     _stairs(bm, EAST_PLAT[0] - 4.5, EAST_PLAT[1], z, h, 6.0, 2.2, (-1, 0))
     tops = EAST_TOPS if era >= 3 else EAST_TOPS[1:2]
     for (x, y) in tops:
@@ -113,7 +114,7 @@ def _residence(coll, mats, era):
     z = z0() + 0.6
     h = 1.0 if era == 3 else 1.6
     bm = bmesh.new()
-    _frustum(bm, RESIDENCE[0], RESIDENCE[1], z - 0.3, 26, 12, h + 0.3, 0.3)
+    _frustum(bm, RESIDENCE[0], RESIDENCE[1], z - 0.9, 26, 12, h + 0.9, 0.3)
     _stairs(bm, RESIDENCE[0], RESIDENCE[1] - 6, z, h, 7.0, 2.4, (0, -1))
     _finish('residence', bm, coll, mats['plaster'])
     if era <= 5:
@@ -128,7 +129,7 @@ def _structure6(coll, mats, era):
     z = z0() + 0.6
     cx, cy = STR6
     bm = bmesh.new()
-    _frustum(bm, cx, cy, z - 0.3, 18, 10, 1.2, 0.25)
+    _frustum(bm, cx, cy, z - 0.9, 18, 10, 1.8, 0.25)
     zb = z + 0.9
     C.box(bm, cx, cy, zb, 14, 5.6, 2.6)
     C.box(bm, cx, cy, zb + 2.6, 14.5, 6.1, 0.3)
@@ -136,12 +137,12 @@ def _structure6(coll, mats, era):
     C.box(bm, cx, cy, zb + 4.4, 12.0, 3.6, 0.2)
     _stairs(bm, cx, cy + 5, z, 0.9, 5.0, 1.4, (0, 1))
     ob = _finish('structure6', bm, coll, mats['plaster'], 0.08)
-    if era >= 6:
-        ob.scale.z = 0.92
     bm = bmesh.new()
     for dx in (-4.2, 0.0, 4.2):
         C.box(bm, cx + dx, cy + 2.72, zb, 1.3, 0.25, 2.0)
-    C.bm_obj('structure6_doors', bm, coll, [mats['void']])
+    doors = C.bm_obj('structure6_doors', bm, coll, [mats['void']])
+    if era >= 6:  # slumping: 8% lower, about its own floor (the mesh is in world z), doors with it
+        C.stretch_z([ob, doors], z, 0.92)
 
 
 def _stelae(coll, mats, era):
@@ -246,7 +247,8 @@ def footprint(x, y, era):
     x, y = np.asarray(x), np.asarray(y)
     if era == 6:  # the shrine plaza is kept; trees take the West Plaza and the yards
         m = np.hypot(x - PX, y - PY) < 19
-        for (bx, by), (sx, sy) in ((WEST_PYR, (19, 18)), (RESIDENCE, (28, 14)), (STR6, (20, 12))):
+        for (bx, by), (sx, sy) in ((WEST_PYR, (19, 18)), (EAST_PLAT, (11, 34)), (RESIDENCE, (28, 14)),
+                                   (STR6, (20, 12))):
             m |= (np.abs(x - bx) < sx / 2) & (np.abs(y - by) < sy / 2)
         return m
     cx, cy, rx, ry = T.PLATEAU

@@ -7,6 +7,7 @@ Each terrace gets a build era; walls persist (overgrown) after their farmers lea
 import numpy as np
 
 import common as C
+import eras
 import terrain as T
 
 BUILT_BY = {1: 3, 2: 42, 3: 112}   # cumulative counts; e4 = all (~205)
@@ -167,7 +168,8 @@ def ribbon(t):
 
 
 def build(terraces, era, coll, mats):
-    """All terraces standing in `era` as one mesh (stone walls + ground-material treads)."""
+    """All terraces standing in `era` as one mesh (stone walls + ground-material treads).
+    A wall weathers once its owner has left, unless it was built this era."""
     from_era = [t for t in terraces if t['era'] <= era]
     verts, faces, fm = [], [], []
     for t in from_era:
@@ -175,9 +177,9 @@ def build(terraces, era, coll, mats):
         base = len(verts)
         verts += v
         faces += [tuple(i + base for i in q) for q in f]
-        fm += m
+        old = eras.state(t['owner'], era) != 'occupied' and t['era'] < era
+        fm += [2 if old and k == 0 else k for k in m]
     if not faces:
         return None
-    wall = mats['terrace_old'] if era >= 6 else mats['terrace']
-    ob = C.mesh_obj('terraces', verts, faces, coll, [wall, mats['ground']], mat_idx=fm)
-    return ob
+    return C.mesh_obj('terraces', verts, faces, coll, [mats['terrace'], mats['ground'], mats['terrace_old']],
+                      mat_idx=fm)

@@ -185,26 +185,24 @@ def _site(s, era, coll, mats):
     name = s['id']
     xf = _xf(s)
     if st == 'mound':
-        _mound(s, coll, mats, xf)
-        return
-    bm = _platform(s, st)
-    top_mat = 1 if st in ('occupied', 'collapsing') else 2
-    ob = C.bm_obj(f'{name}_platform', bm, coll, [mats['platform'], mats['patio'], mats['ruin_top']])
-    for p in ob.data.polygons:
-        if p.normal.z > 0.7:
-            p.material_index = top_mat
-    ob.matrix_world = xf
+        ob = _mound(s, coll, mats, xf)
+    else:
+        ob = C.bm_obj(f'{name}_platform', _platform(s, st), coll, [mats['platform'], mats['patio'], mats['ruin_top']])
+        top_mat = 1 if st in ('occupied', 'collapsing') else 2
+        for p in ob.data.polygons:
+            if p.normal.z > 0.7:
+                p.material_index = top_mat
+        ob.matrix_world = xf
     if s['edge']:
         _clip_front(ob)
-    if st == 'ruin':
+    if st in ('mound', 'ruin'):
         return
+    # the hearth is inside the kitchen (see _footprint); the page draws its smoke at s['hearth']
     rnd = np.random.default_rng(s['seed'] + era)
     for k, (kind, lx, ly, bl, bw, br) in enumerate(s['blds']):
         bx = Matrix.Translation((lx, ly, 0)) @ Matrix.Rotation(br, 4, 'Z')
         fallen = st == 'collapsing' and k > 0 and rnd.random() < 0.35
         house(coll, mats, f'{name}_{k}', xf @ bx, s['z_top'], bl, bw, kind, st, rnd, roof=not fallen)
-    if st == 'occupied':
-        _hearth(s, coll, mats, xf)
 
 
 def house(coll, mats, name, xf, z0, bl, bw, kind='house', st='occupied', rnd=None, roof=True):
@@ -225,15 +223,6 @@ def house(coll, mats, name, xf, z0, bl, bw, kind='house', st='occupied', rnd=Non
     r_ob.matrix_world = xf @ tilt
 
 
-def _hearth(s, coll, mats, xf):
-    lx, ly = s['w'] * 0.05, s['d'] * 0.38 * (1 if s['edge'] else -1)
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.45,
-                               matrix=Matrix.Translation((lx, ly, s['z_top'] + 0.05)))
-    ob = C.bm_obj(f"{s['id']}_hearth", bm, coll, [mats['ember']])
-    ob.matrix_world = xf
-
-
 def _mound(s, coll, mats, xf):
     """Today: a grassed rubble mound where the platform stood."""
     w, d = s['w'] * 1.15, s['d'] * 1.15
@@ -245,6 +234,7 @@ def _mound(s, coll, mats, xf):
         v.co = (x * w, y * d, max(z, -0.05) * s['h'] * 2.4 + zb - 0.2)
     ob = C.bm_obj(f"{s['id']}_mound", bm, coll, [mats['mound']], smooth=True)
     ob.matrix_world = xf
+    return ob
 
 
 def _clip_front(ob):

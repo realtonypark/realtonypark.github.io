@@ -43,25 +43,29 @@ def build(coll, mats, plaza_mound, top):
     # string grid: 1 m units, pinned on nails at the corners
     bm = bmesh.new()
     zs = z + 0.12
-    for gx in np.arange(-sx / 2, sx / 2 + 0.01, 2.0):
+    for gx in np.arange(-sx / 2, sx / 2 + 0.01, 1.0):
         C.box(bm, x + gx, y, zs, 0.06, sy + 0.4, 0.04)
-    for gy in np.arange(-sy / 2, sy / 2 + 0.01, 2.0):
+    for gy in np.arange(-sy / 2, sy / 2 + 0.01, 1.0):
         C.box(bm, x, y + gy, zs, sx + 0.4, 0.06, 0.04)
     for cx in (-sx / 2, sx / 2):
         for cy in (-sy / 2, sy / 2):
             C.box(bm, x + cx, y + cy, z - 0.1, 0.12, 0.12, 0.45)
     C.bm_obj('unit_strings', bm, coll, [mats['string']])
 
-    # sifting screen on legs, tilted
-    bm = bmesh.new()
+    # sifting screen on legs, tilted: the east legs are 0.25 m longer and the frame rests on all four
     scx, scy = x + sx / 2 + 3.5, y - 1.0
-    C.box(bm, scx, scy, z + 1.0, 1.9, 1.1, 0.12)
+    tilt = Matrix.Rotation(-np.arctan2(0.25, 1.7), 3, 'Y')   # raises +x
+    pivot = (scx, scy, z + 1.125)                             # frame underside centre, between the leg tops
+    bm = bmesh.new()
+    frame = C.box(bm, scx, scy, z + 1.125, 1.9, 1.1, 0.12)
+    bmesh.ops.rotate(bm, verts=frame, cent=pivot, matrix=tilt)
     for lx in (-0.85, 0.85):
         for ly in (-0.45, 0.45):
-            C.box(bm, scx + lx, scy + ly, z, 0.1, 0.1, 1.0 + (0.25 if lx > 0 else 0))
+            C.box(bm, scx + lx, scy + ly, z, 0.1, 0.1, 1.06 + (0.25 if lx > 0 else 0))   # tops tuck into the frame
     C.bm_obj('screen_frame', bm, coll, [mats['wood']])
     bm = bmesh.new()
-    C.box(bm, scx, scy, z + 1.1, 1.75, 0.95, 0.03)
+    mesh = C.box(bm, scx, scy, z + 1.225, 1.75, 0.95, 0.03)
+    bmesh.ops.rotate(bm, verts=mesh, cent=pivot, matrix=tilt)
     C.bm_obj('screen_mesh', bm, coll, [mats['screen']])
 
     # a stack of buckets and two more by the unit

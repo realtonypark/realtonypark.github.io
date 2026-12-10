@@ -85,6 +85,7 @@ def _frame_points(c):
     return pts
 
 
+# bearing: compass degrees (from north toward east) the sun shines FROM, unlike the cameras' az above.
 KEY = dict(bearing=222.0, el=21.0)   # late-afternoon sun, low from the south-west: 45 deg off both cameras
 
 
