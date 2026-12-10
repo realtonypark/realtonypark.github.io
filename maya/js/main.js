@@ -48,7 +48,10 @@ $$('[data-action="lofi"]').forEach((b) => b.setAttribute('aria-pressed', root.cl
 // ---------- Sound (lazy) ----------
 // Fetch the module at idle so the click that creates the AudioContext is still inside its user gesture.
 let soundModule = null;
-const loadSound = () => (soundModule ??= import('./sound.js'));
+const loadSound = () => (soundModule ??= import('./sound.js').catch((err) => {
+  soundModule = null;
+  throw err;
+}));
 (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => loadSound().catch(() => {}));
 let sound = null;
 $('[data-action="sound"]').addEventListener('click', async (e) => {
