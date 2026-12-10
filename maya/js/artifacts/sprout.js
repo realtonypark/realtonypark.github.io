@@ -9,7 +9,7 @@ const PHASES = [
   { until: .22, label: 'Planted in the center of their grandmother\u2019s house' },
   { until: .45, label: 'Dried up \u2014 \u201cPerhaps they died\u201d' },
   { until: .62, label: 'Below, the twins\u2019 bones are ground like corn and spilled in the river' },
-  { until: .8, label: 'On the fifth day the twins reappear \u2014 the corn sprouts again' },
+  { until: .8, label: 'On the fifth day the twins reappear, and the corn sprouts again' },
   { until: 1.01, label: 'Living Ears of Green Corn' },
 ];
 

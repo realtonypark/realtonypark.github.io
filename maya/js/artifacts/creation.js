@@ -8,7 +8,7 @@ const STATIONS = [
   { name: 'Animals', tryLabel: 'Try the animals', stamp: 'NAMED NO ONE', lacked: 'Lacked a voice that could name its makers', verdict: ['They squawked, chattered, howled.', 'The names were never named.'] },
   { name: 'Mud', tryLabel: 'Try the mud figure', stamp: 'DISSOLVED', lacked: 'Lacked a body that holds together', verdict: ['Crumbling, softening, dissolving —', 'its head would not turn.'] },
   { name: 'Wood', tryLabel: 'Try the wooden people', stamp: 'NO MEMORY', lacked: 'Lacked heart, blood, memory', verdict: ['Nothing in their hearts, nothing', 'in their minds. Dry faces.'] },
-  { name: 'Maize', tryLabel: '', stamp: 'IT GAVE THANKS', lacked: 'Flesh that remembers', verdict: ['It stood, it saw, it worked —', 'and first gave thanks.'] },
+  { name: 'Maize', tryLabel: '', stamp: 'IT GAVE THANKS', lacked: 'Flesh that remembers', verdict: ['It stood, it saw, it worked —', 'and gave thanks.'] },
 ];
 
 function deer(x, gy, s) {
@@ -189,7 +189,7 @@ export default {
     stage.append(style);
     const head = el('h3', { class: 'c-head' }, 'Four tries at making people');
     const svgWrap = el('div');
-    const src = el('div', { class: 'src' }, 'Source \u00b7 Tedlock, Popol Vuh, pp. 66\u201373, 145\u2013147');
+    const src = el('div', { class: 'src' }, 'Source \u00b7 Tedlock, Popol Vuh, pp. 66\u201373, 145\u2013148');
     const tryBtn = el('button', { class: 'btn maize', type: 'button' }, 'Try the animals');
     const grindBtn = el('button', { class: 'btn maize', type: 'button', hidden: true }, 'Grind');
     const breatheBtn = el('button', { class: 'btn maize', type: 'button', hidden: true }, 'Breathe on the mirror');

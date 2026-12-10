@@ -1,6 +1,7 @@
 // Bar-and-dot numerals and the Long Count.
 // The Long Count counts days from the creation date, 11 August 3114 BC (Diamond, p. 167).
-// We use the standard GMT correlation (JDN 584283) to turn a year into a Long Count.
+// We use the standard GMT correlation (JDN 584283) to turn a year into a Long Count. The day number is our calculation;
+// the readings give only the creation date, 11 August 3114 BC (Diamond p. 167).
 
 import { svg } from './core.js';
 
@@ -27,7 +28,8 @@ export function longCount(julianDay) {
 export const longCountForYear = (displayYear) => longCount(jdn(astro(displayYear)));
 export const formatLongCount = (lc) => lc.join('.');
 
-// The last Long Count date recorded on a monument: AD 909 (Diamond, p. 168). 10.4.0.0.0 falls in January 909.
+// Diamond (pp. 167-168) gives the last monument date as AD 909, in baktun 10. Writing it as 10.4.0.0.0 and placing it in
+// January 909 is our own GMT-correlation calculation, not a passage in the course readings.
 export const LAST_LONG_COUNT = [10, 4, 0, 0, 0];
 
 export function formatYear(displayYear) {

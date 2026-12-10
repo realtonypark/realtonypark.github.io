@@ -148,12 +148,12 @@ function update() {
 const clock = (() => {
   const clockEl = $('.clock'), yEl = $('.clock-year'), lcEl = $('.clock-lc');
   let shown = null, target = null, raf = 0, lastLc = '';
-  const period = (y) => y < -1000 ? 'Before the Preclassic' : y < 300 ? 'Preclassic' : y < 900 ? 'Classic' : y < 1513 ? 'Postclassic' : y < 1821 ? 'Colonial era' : y < new Date().getFullYear() ? 'Modern era' : 'Present';
+  const period = (y) => y < -1000 ? 'Before the Preclassic' : y < 300 ? 'Preclassic' : y < 900 ? 'Classic' : y < 1513 ? 'Postclassic' : y < new Date().getFullYear() ? 'After the conquest' : 'Present';
   function render(y) {
     if (y === null) { yEl.textContent = 'Mythic time'; clockEl.title = 'Popol Vuh'; lcEl.replaceChildren(); lastLc = ''; return; }
     const now = new Date().getFullYear();
     yEl.textContent = formatYear(Math.min(y, now));
-    const frozen = y >= 909; // the last monument date is 10.4.0.0.0, in 909
+    const frozen = y >= 909; // the last monument date is in 909 (Diamond, p. 168); 10.4.0.0.0 is our calculation
     const lc = frozen ? LAST_LONG_COUNT : longCountForYear(y);
     const key = lc.join('.') + frozen;
     if (key !== lastLc) {

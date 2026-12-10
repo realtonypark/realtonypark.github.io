@@ -108,7 +108,7 @@ const MODES = {
       { when: '8th c.', title: 'Royal capitals at their height', text: 'Population, building and Long Count dates on monuments all peak in the 8th century.', cite: 'Diamond, Collapse, p. 168' },
       { when: 'c. 760', title: 'Drought arrives', text: 'Lake cores record the worst drought in 7,000 years, peaking around 800, with a first, milder peak around 760. If it drove events, “its effects should have been global across the lowlands.” The Puuc, with only cisterns and aguadas, should not launch water-hungry building.', cite: 'Diamond, Collapse, pp. 173–174 · McAnany & Gallareta Negrón, p. 155' },
       { when: 'dry first', title: 'Dry capitals should fail first', text: 'Tikal, Calakmul and Caracol sit in the interior, where “there are no rivers and water is seasonally in short supply.” A drought should silence them first.', cite: 'McAnany & Gallareta Negrón, p. 155' },
-      { when: 'wet last', title: 'Water should buy time', text: 'Copán, Quiriguá, Piedras Negras and Yaxchilán sit “astride a permanent water source.” Diamond expects drought to spare “centers with reliable water supplies.”', cite: 'McAnany & Gallareta Negrón, p. 155 · Diamond, Collapse, p. 174' },
+      { when: 'wet last', title: 'Water should buy time', text: 'Copán, Quiriguá, Piedras Negras and Yaxchilán sit “astride a permanent water source.” Diamond expects drought to spare “centers with reliable water supplies, such as cenotes, wells, and lakes.”', cite: 'McAnany & Gallareta Negrón, p. 155 · Diamond, Collapse, p. 174' },
       { when: 'end', title: 'The model’s map', text: 'The last lights burn on the rivers. The dry interior and the Puuc are dark.', cite: 'A prediction, not a record' },
     ],
   },

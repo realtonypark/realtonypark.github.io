@@ -533,7 +533,7 @@ export default {
         syncSel();
       } else {
         q.textContent = 'Now measure something else.';
-        source.textContent = 'SOURCE · Robin, Everyday Life Matters, p. 102 · survey of 3.2 km² at Chan, Belize';
+        source.textContent = 'SOURCE · Robin, Everyday Life Matters, pp. 9, 102 · survey of 3.2 km² at Chan, Belize';
         note.innerHTML = '<b>Height measures kings. What lasted was built low and wide.</b>';
         renderEffort();
         ctx.announce('Chan’s terraces averaged 0.90 metres high against 0.55 for house platforms, and there were 1,223 terraces to 562 mounds.');
