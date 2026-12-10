@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Made of Maize</title>
+<meta name="description" content="The Maya never collapsed. Their kings did. An interactive public archaeology of the ancestral Maya, told through one farming community in Belize that outlasted the kings.">
+<meta name="theme-color" content="#12100d">
+<meta property="og:title" content="Made of Maize">
+<meta property="og:description" content="The Maya kings fell. The farmers who fed them did not. An interactive public archaeology of the ancestral Maya.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tonypark.dev/maya/">
+<meta property="og:image" content="https://tonypark.dev/maya/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://tonypark.dev/maya/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+<link rel="stylesheet" href="css/maya.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="preload" as="image" href="img/diorama/land-e7.webp" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="img/diorama/port-e7.webp" media="(max-aspect-ratio: 1/1)">
+<script>document.documentElement.classList.add('js'); try { if (localStorage.getItem('maya-lofi') === '1') document.documentElement.classList.add('lofi'); } catch (e) {}</script>
+</head>
+<body>
+<a class="skip" href="#prologue">Skip to the essay</a>
+
+<!-- The diorama: one hillside in Belize, rendered in Blender, seen across 3,000 years. Fixed behind the scenes. -->
+<div id="diorama" aria-hidden="true">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="img/diorama/port-e7.webp"><img class="diorama-fallback" alt="" src="img/diorama/land-e7.webp"></picture>
+  <canvas class="diorama-gl"></canvas>
+  <canvas class="diorama-fx"></canvas>
+  <div class="diorama-labels"></div>
+</div>
+
+<header class="hud" aria-label="Site controls">
+  <a class="hud-title" href="#top">Made of Maize</a>
+  <div class="clock" role="status" aria-live="off" aria-label="Year">
+    <span class="clock-year"></span>
+    <span class="clock-lc" title="Long Count date"></span>
+  </div>
+  <nav class="hud-actions">
+    <button class="hud-btn" type="button" data-action="contents" aria-expanded="false" aria-controls="contents">Contents</button>
+    <button class="hud-btn" type="button" data-action="sound" aria-pressed="false">Sound</button>
+    <button class="hud-btn" type="button" data-action="lofi" aria-pressed="false" title="Plain reading mode: text and still figures">Reading<span class="wide"> mode</span></button>
+  </nav>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <nav class="contents" id="contents" aria-label="Contents" hidden>
+    <ol>
+      <li><a href="#prologue"><span class="c-n" data-n="0"></span>Prologue</a></li>
+      <li><a href="#act-1"><span class="c-n" data-n="1"></span>Made of maize</a></li>
+      <li><a href="#act-2"><span class="c-n" data-n="2"></span>The stone</a></li>
+      <li><a href="#act-3"><span class="c-n" data-n="3"></span>What fell</a></li>
+      <li><a href="#act-4"><span class="c-n" data-n="4"></span>What held</a></li>
+      <li><a href="#act-5"><span class="c-n" data-n="5"></span>Still here</a></li>
+      <li><a href="#conclusion"><span class="c-n">·</span>The corn comes back</a></li>
+      <li><a href="#sources"><span class="c-n">·</span>Sources</a></li>
+    </ol>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ===================== OPENING ===================== -->
+  <section class="scene opening" data-era="e7" data-year="today" aria-labelledby="title">
+    <div class="opening-inner">
+      <h1 id="title">Made of <em>Maize</em></h1>
+      <p class="opening-sub">The Maya kings fell. The farmers who fed them carried on.</p>
+      <p class="opening-hint"><button class="btn ghost" type="button" data-action="clear-fog">Clear the view</button></p>
+    </div>
+    <a class="scroll-cue" href="#prologue" aria-label="Begin reading"><span></span></a>
+  </section>
+
+  <article class="essay">
+
+  <!-- ===================== PROLOGUE ===================== -->
+  <section class="act prologue" id="prologue" data-year="1841" aria-labelledby="h-prologue">
+    <div class="column">
+      <header class="act-head">
+        <h2 id="h-prologue">“No marks of human footsteps”</h2>
+      </header>
+
+      <p class="lede dropcap">In 1841 an American travel writer named Benjamin Norman stood among the ruins of Uxmal, in Yucatán, and wrote that he could find “no marks of human footsteps, no signs of previous visiters.” To speak there, he said, “had been profane.” <a class="cite" href="#src-rosado">Rosado-Ramírez, pp. 12–13</a></p>
+
+      <p>What Norman left out was the plantation. While he was describing an empty, sacred solitude, a medium-sized plantation occupied part of the ruins. <a class="cite" href="#src-rosado">Rosado-Ramírez, p. 13</a> Two years later John Lloyd Stephens finished his best-selling travel books by calling the Maya cities “lost, buried, and unknown,” some “perhaps, never looked upon by the eyes of a white man.” <a class="cite" href="#src-rosado">Rosado-Ramírez, pp. 13–14</a> The romantic travelers cleared the people out of the picture so that the ruins could look tragic.</p>
+
+      <p>The picture stuck. It still sells tourism and disaster movies. <a class="cite" href="#src-rosado">Rosado-Ramírez, pp. 25–27</a> <a class="cite" href="#src-intro">Intro slides, 7</a> <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 142</a> In scholarship it has a respectable name: <em>the Classic Maya collapse</em>. Around <span class="nowrap">AD 900</span>, the story goes, a brilliant civilization outgrew its land, cut down its forests, fought itself bloody during a historic drought, and vanished. Jared Diamond’s best-seller <cite>Collapse</cite> tells it as a warning for us, and compares Maya kings to “modern American CEOs.” <a class="cite" href="#src-diamond">Diamond, pp. 176–177</a></p>
+
+      <p>There is a problem with the ending. More than six million Maya people live today, many of them in the same homeland, speaking Maya languages and keeping Maya traditions. <a class="cite" href="#src-intro">Intro slides, 5</a> <a class="cite" href="#src-tedlock">Tedlock, p. 22</a> Diamond notes it too. <a class="cite" href="#src-diamond">Diamond, p. 159</a> So something ended around AD 900, but it was not the Maya. We have been watching the wrong thing.</p>
+
+      <aside class="thesis" aria-label="Thesis">
+        <p class="thesis-text">The Maya never collapsed. <span>Their kings did.</span> What endured was made of maize: the everyday work of farming families, which carried Maya life through the fall of divine kingship and into the present.</p>
+      </aside>
+
+      <p>This does not wave away the losses. Over the next few centuries many southern cities emptied, and many people died or moved away. But a society is not the same thing as its royal courts, and the evidence for those two endings runs on different clocks. The hillside you just wiped clean is Chan, a farming community in western Belize. It will come back as a witness.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ACT I ===================== -->
+  <section class="act" id="act-1" data-year="myth" aria-labelledby="h-act1">
+    <div class="column">
+      <header class="act-head">
+        <p class="eyebrow num"><span class="act-n" data-n="1" aria-hidden="true"></span><span class="sr-only">Part one</span></p>
+        <h2 id="h-act1">Made of maize</h2>
+      </header>
+
+      <p>Start with what the Maya said about themselves. The <em>Popol Vuh</em>, the “Council Book” of the K’iche’ Maya of highland Guatemala, tells how the gods made the world and then tried to make someone to live in it. <a class="cite" href="#src-tedlock">Tedlock, p. 21</a> They had one requirement. The new beings had to speak, name their makers, and keep their days. The gods wanted to be remembered. <a class="cite" href="#src-popolvuh">Popol Vuh, pp. 65–68</a></p>
+
+      <p>It took four tries. The animals could only squawk and howl, so the gods made them food. <a class="cite" href="#src-popolvuh">Popol Vuh, pp. 67–68</a> A person of mud talked “senselessly” and dissolved. <a class="cite" href="#src-popolvuh">pp. 68–69</a> People of wood spoke and multiplied, but “there was nothing in their hearts and nothing in their minds, no memory of their mason and builder.” <a class="cite" href="#src-popolvuh">p. 70</a> The gods sent a flood, and the wooden people’s own grinding stones and cooking pots rose up and crushed their faces. <a class="cite" href="#src-popolvuh">pp. 71–72</a> The kitchen itself judged them.</p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="creation">
+      <div class="frame"><div class="stage"></div><p class="static">Four stations show the makings in order: animals that squawk and cannot name their makers, a mud figure that crumbles, wooden people with no heart or memory who are destroyed by a flood, and maize people ground nine times by Xmucane, who stand and give thanks.</p></div>
+      <figcaption><b>Fig. 1</b>Four tries at making people.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>The fourth try worked. Animals led the gods to a mountain full of yellow and white corn, and the grandmother Xmucane ground it nine times. <a class="cite" href="#src-popolvuh">Popol Vuh, pp. 145–146</a> “It was staples alone that made up their flesh.” <a class="cite" href="#src-popolvuh">p. 146</a> They talked, looked, walked, and worked, and when the gods asked what they knew, they gave thanks. <a class="cite" href="#src-popolvuh">pp. 146–147</a></p>
+
+      <p>This is a farmer’s theory of the person. Human flesh is what you plant, harvest, and grind on a stone in your own house, and a good person is one who remembers and gives back. The test asks nothing about rank. Later in the same book, the Hero Twins defeat the lords of death by acting like corn. They let their bones be ground “just as hard corn is refined into flour” and spilled into a river, and on the fifth day they reappear. <a class="cite" href="#src-popolvuh">pp. 130–132</a> Hold on to that image. The essay ends with it.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ACT II ===================== -->
+  <section class="act" id="act-2" data-year="738" aria-labelledby="h-act2">
+    <div class="column">
+      <header class="act-head">
+        <p class="eyebrow num"><span class="act-n" data-n="2" aria-hidden="true"></span><span class="sr-only">Part two</span></p>
+        <h2 id="h-act2">The stone</h2>
+      </header>
+
+      <p>During the Classic period, roughly AD 300 to 900, the Maya lowlands were divided among rival kingdoms, each led by a <em>k’uhul ajaw</em>, a “holy lord” who claimed descent from the gods. <a class="cite" href="#src-chron">Chronology slides, 6, 17</a> <a class="cite" href="#src-lopez">Lopez, p. 10</a> Houston and Inomata argue that royal courts “motivated the concentration of people that we call ‘cities’.” <a class="cite" href="#src-hi">Houston &amp; Inomata, p. 150</a> Tikal may have held about 60,000 people. <a class="cite" href="#src-hi">p. 127</a> Its kings raised temples to 60 meters. <a class="cite" href="#src-robin">Robin, p. 112</a> Across the lowlands, kings set up carved stone monuments, called stelae, that showed themselves and dated their deeds in a running day count, the Long Count. <a class="cite" href="#src-robin">Robin, p. 79</a> <a class="cite" href="#src-diamond">Diamond, pp. 167–168</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="temples">
+      <div class="frame"><div class="stage"></div><p class="static">Five temples on one baseline at true scale: Chan 5.6 m, Buenavista and Cahal Pech 24 m, Xunantunich’s El Castillo 43 m, Tikal’s Temple IV 60 m. At Chan, house platforms averaged 0.55 m and terrace walls 0.90 m, and the survey counted 1,223 terraces to 562 mounds in 3.2 km².</p></div>
+      <figcaption><b>Fig. 2</b>How tall is power?</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>Notice what kings borrowed. The green quetzal feathers in a royal headdress “symbolized fertility,” the vitality of fresh corn plants. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 158</a> A king dressed as the crop. His power rested on a promise that his rituals kept the world, and the maize, alive.</p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="stela">
+      <div class="frame"><div class="stage"></div><p class="static">A schematic royal stela, read like a press release: it names a “holy lord,” crowns him with quetzal feathers, puts a bound captive at his feet, and dates it all in the Long Count. Of about 15,000 known inscriptions, not one mentions a commoner.</p></div>
+      <figcaption><b>Fig. 3</b>A royal press release.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>That promise made divine kingship strong and brittle at the same time. A string of military defeats or seasonal droughts, McAnany and Gallareta Negrón point out, “can do much to damage the credibility of a divine ruler.” <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, pp. 157–158</a> A captured king lost his holy status; a beaten one could flee into exile. <a class="cite" href="#src-hi">Houston &amp; Inomata, pp. 137, 140</a> Some were killed. In 738 the ruler of Quiriguá captured and beheaded Copán’s king, Waxaklajuun Ub’aah K’awiil. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 146</a> The kingdom was the king. As Houston and Inomata put it: “no ruler, no polity.” <a class="cite" href="#src-hi">Houston &amp; Inomata, p. 160</a></p>
+
+      <p>The stone also speaks only for the people who paid for it. Of roughly 15,000 known inscriptions, Diamond notes, there is “not a single mention of commoners.” <a class="cite" href="#src-diamond">Diamond, p. 167</a> Nearly everyone who ever lived in a Maya kingdom is missing from the written record. If we read only the stone, of course we will conclude that the Maya ended when the kings did.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ACT III ===================== -->
+  <section class="act" id="act-3" data-year="909" aria-labelledby="h-act3">
+    <div class="column">
+      <header class="act-head">
+        <p class="eyebrow num"><span class="act-n" data-n="3" aria-hidden="true"></span><span class="sr-only">Part three</span></p>
+        <h2 id="h-act3">What fell</h2>
+      </header>
+
+      <p>The collapse story deserves a fair hearing. Diamond measures it with three indicators: the number of house sites, the number of monuments and buildings, and Long Count dates. All three climb from AD 250, peak in the 700s, and fall through the 800s. The last Long Count date on any monument is AD 909. <a class="cite" href="#src-diamond">Diamond, p. 168</a> He blames five strands woven together: too many people for the land, deforestation and erosion, war, drought, and kings who chased monuments instead of solving problems. <a class="cite" href="#src-diamond">Diamond, pp. 176–177</a> The drought is real. Lake sediments record the worst in 7,000 years, beginning around 769 and peaking around 800. <a class="cite" href="#src-diamond">pp. 173–174</a> So are the losses. The southern lowlands lost most of their people, and no one has shown where all of them went. <a class="cite" href="#src-diamond">p. 175</a> Any honest account has to carry that weight.</p>
+
+      <p>But look closely at what his own evidence records. Diamond writes that “what collapsed quickly during the Classic collapse was the institution of kingship, and the Long Count calendar,” and that the decline of population “was in some cases much slower.” <a class="cite" href="#src-diamond">Diamond, p. 171</a> His showcase city, Copán, makes the point by itself.</p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="copan">
+      <div class="frame"><div class="stage"></div><p class="static">A time chart, AD 600–1300, with three tracks. Copán’s kings stop dating monuments in 822 and their palace burns about 850. Nobles keep building until about 975. People peak near 27,000 (750–900), number about 15,000 in 950, and are gone from the valley by about 1250.</p></div>
+      <figcaption><b>Fig. 4</b>Three clocks at Copán.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>Copán did lose its people. But about 15,000, more than half the peak, still lived in the valley in 950, over a century after the last royal date. The valley emptied only around 1250. <a class="cite" href="#src-diamond">Diamond, p. 170</a> Kingship fell in a generation. The population drained away over four centuries. Those are two different events, and the second did not follow from the first in any simple way.</p>
+
+      <p>Drought is the cause most often named, and Diamond himself argues for a series of droughts that hit different centers in different years. <a class="cite" href="#src-diamond">Diamond, p. 174</a> Even so, the order in which kingdoms went quiet is hard to explain by water alone. The royal capitals sitting on permanent rivers, like Copán, Quiriguá, Piedras Negras, and Yaxchilán, were among the first to stop building and carving Long Count dates. Interior capitals with no rivers, like Tikal, Calakmul, and Caracol, lasted longer. In the dry Puuc hills, with only cisterns and ponds, people started an ambitious building boom around 760, mixing water-hungry plaster at the very moment a drought supposedly plagued the region. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, pp. 155–156</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="drought">
+      <div class="frame"><div class="stage"></div><p class="static">A map of the Maya lowlands. A drought model predicts that cities on permanent rivers hold out longest. Instead Copán, Quiriguá, Piedras Negras, and Yaxchilán stopped dating monuments first (Copán’s last date is 822), the dry interior lasted longer (Tikal’s last is 869), and the waterless Puuc hills began a building boom around 760.</p></div>
+      <figcaption><b>Fig. 5</b>The drought paradox.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>The apparent rise in warfare is shakier still. Late Classic texts record more battles, but they record more of every royal activity, including marriages, because more Late Classic texts survive and more have been deciphered. “We hear no one suggesting that an increase in arranged marriages brought down Maya society.” <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, pp. 147–148</a> And the case for a ruined environment is argued mainly from one valley, Copán. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 169, n. 14</a> Elsewhere, Late Classic farmers built terraces and small dams to hold soil and slow runoff. <a class="cite" href="#src-mgn">p. 153</a> Drought may still have pushed already-stressed kingdoms over the edge, as McAnany and Gallareta Negrón allow. <a class="cite" href="#src-mgn">p. 163</a> It just cannot carry the whole story.</p>
+
+      <p>So what replaced the holy lords? Postclassic rulers did not carry the holy-lord title. In Yucatec Maya they were called <em>halach winik</em>, “true men.” <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 159</a> Many places were run by councils, the <em>multepal</em>, whose rotating membership made them harder to topple than a single king whose capture could end a kingdom. <a class="cite" href="#src-chron">Chronology slides, 25–26</a> Trade shifted from porters carrying goods to landlocked capitals toward canoes along the coast, and new coastal centers grew. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, p. 159</a> <a class="cite" href="#src-chron">Chronology slides, 22</a> Writing moved off stone monuments and into bark-paper books. <a class="cite" href="#src-mgn">p. 159</a> Uxmal peaked between 700 and 1000, right through the supposed end. <a class="cite" href="#src-chron">Chronology slides, 21</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="sorter">
+      <div class="frame"><div class="stage"></div><p class="static">Eleven tags sorted. Ended by about AD 900: divine kings, Long Count dates, royal stelae, and the southern royal cities. Continued, changed, or new: Maya languages, maize farming, household ritual, writing in bark-paper books, canoe trade, council rule, and the Maya people. A note records that the southern lowlands lost most of their people.</p></div>
+      <figcaption><b>Fig. 6</b>What ended around AD 900?</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>The course’s chronology lecture puts it plainly: “a political system collapse NOT a society.” <a class="cite" href="#src-chron">Chronology slides, 20</a> Maya society, in McAnany and Gallareta Negrón’s words, “survived and thrived during Postclassic times, albeit in a transformed state.” <a class="cite" href="#src-mgn">pp. 163–164</a> Reviewing the debate in <cite>Science</cite>, Krista Lewis asks whether leaving the old royal centers was a collapse at all, “rather than a political and social shift that was a good decision at the time.” <a class="cite" href="#src-lewis">Lewis, p. 413</a> Royal monuments can tell us when courts stopped paying for them. They cannot tell us what farmers kept doing.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ACT IV ===================== -->
+  <section class="act" id="act-4" data-year="-650" aria-labelledby="h-act4">
+    <div class="column">
+      <header class="act-head">
+        <p class="eyebrow num"><span class="act-n" data-n="4" aria-hidden="true"></span><span class="sr-only">Part four</span></p>
+        <h2 id="h-act4">What held</h2>
+      </header>
+
+      <p>Chan sits in the rolling limestone uplands of western Belize, between the Mopan and Macal branches of the Belize River. It was never a royal city. Its people were farmers. Some also made crafts, read omens, or led their neighbors. <a class="cite" href="#src-robin">Robin, pp. 9–10</a> The archaeologist Cynthia Robin and her team mapped 274 household groups and 1,223 farming terraces there, excavated 26 households and the whole community center, and analyzed roughly half a million artifacts. <a class="cite" href="#src-robin">pp. 9, 97, 102–103</a> People lived at Chan for about two thousand years. <a class="cite" href="#src-robin">pp. 105–106</a> Watch what happens to their hillside while the kings come and go.</p>
+    </div>
+  </section>
+
+  <!-- Scrolling time-lapse over the diorama -->
+  <section class="scene timelapse" aria-label="Chan across two thousand years">
+    <div class="step" data-era="e0" data-year="-900">
+      <div class="card"><p class="card-era label">Before about 800 BC</p><p>Forest, a stream, a hilltop. No one has settled here yet.</p></div>
+    </div>
+    <div class="step" data-era="e1" data-year="-650">
+      <div class="card"><p class="card-era label">650–350 BC · Middle Preclassic</p><p>The first farmsteads appear, at about one in five of the house sites that will ever be used. The hilltop is already a shared ritual place. Robin expected a community center to come much later, and says she was wrong. <a class="cite" href="#src-robin">Robin, pp. 107–109, 153</a></p></div>
+    </div>
+    <div class="step" data-era="e2" data-year="-350">
+      <div class="card"><p class="card-era label">350 BC–AD 150 · Late Preclassic</p><p>Families build the first ceremonial buildings on the hilltop. The number of farmsteads holds roughly steady. <a class="cite" href="#src-robin">Robin, p. 109</a></p></div>
+    </div>
+    <div class="step" data-era="e3" data-year="250">
+      <div class="card"><p class="card-era label">AD 250–600 · Early Classic</p><p>Farmsteads now cover the full footprint the community will ever have. Down in the lowlands, the great dynasties are in their stride. <a class="cite" href="#src-robin">Robin, pp. 109–110</a></p></div>
+    </div>
+    <div class="step" data-era="e4" data-year="700" data-label="capital">
+      <div class="card"><p class="card-era label">AD 670–800 · Late Classic peak</p><p>Chan’s busiest century: about three in four house sites are occupied, roughly 1,000 to 1,700 people live within a kilometer of the center, and terrace building peaks. On the horizon a royal capital, Xunantunich, rises fast. Its temple reaches 43 meters. Chan’s tallest is 5.6. <a class="cite" href="#src-robin">Robin, pp. 10, 110, 112–114</a></p></div>
+    </div>
+    <div class="step" data-era="e5" data-year="850" data-label="stelae">
+      <div class="card"><p class="card-era label">AD 800–900 · Terminal Classic</p><p>The kings are failing. Robin estimates Chan shrinks to about 400 to 600 people, still living across the whole community, and the hilltop still serves for ritual, administration, and settling disputes. Someone even raises two plain, uncarved stelae. <a class="cite" href="#src-robin">Robin, pp. 79–80, 110–111, 168–169</a></p></div>
+    </div>
+    <div class="step" data-era="e6" data-year="1050" data-label="survivor">
+      <div class="card"><p class="card-era label">AD 900–1200 · Early Postclassic</p><p>The capital on the horizon has already faded, roughly 150 years after its rise. Surveyors found only one farmstead still occupied, but a few families stayed in the area, and the old center still drew ceremonies. <a class="cite" href="#src-robin">Robin, pp. 111–114, 172–173</a></p></div>
+    </div>
+    <div class="step" data-era="e7" data-year="today" data-label="excavation">
+      <div class="card"><p class="card-era label">Today</p><p>The forest has grown back over the house mounds. In 1996 Derric Chan, a co-owner of the site, asked archaeologists to study it. He wanted to know whether the ancient terraces held lessons for conservation today. <a class="cite" href="#src-robin">Robin, p. 71</a></p></div>
+    </div>
+  </section>
+
+  <section class="act act-continued" data-year="750" aria-label="How Chan lasted">
+    <div class="column">
+      <p>Chan’s center was founded more than a thousand years before Xunantunich became a power, and it was still in use after Xunantunich declined. <a class="cite" href="#src-robin">Robin, pp. 10, 113–114</a> How does a farming village outlast a kingdom? Four habits show in the ground.</p>
+
+      <h3>They built for soil, not for show</h3>
+      <p>Chan’s house platforms average 0.55 meters high, and 91 percent are under a meter. Its terrace walls average 0.90 meters. In Robin’s words, farmers put more construction effort into their fields than into their houses. Chan had 382 terraces per square kilometer, against 164 to 227 in comparable surveys nearby. <a class="cite" href="#src-robin">Robin, p. 102</a> The walls followed the contours of the hills and stepped across seasonal channels, holding soil, letting water sink in, and storing it. <a class="cite" href="#src-robin">pp. 10–11, 74–75</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="terraces">
+      <div class="frame"><div class="stage"></div><p class="static">A cross-section of a hillside in the rain: on a bare slope, runoff strips the soil; behind terrace walls, water pools and soaks in and the soil stays.</p></div>
+      <figcaption><b>Fig. 7</b>Rain on a terraced hill.</figcaption>
+    </figure>
+
+    <div class="column">
+      <h3>They kept the forest</h3>
+      <p>Charred plant remains floated out of soil samples show that Chan’s farmers expanded their fields while keeping mature forest standing. <a class="cite" href="#src-robin">Robin, p. 85</a> At Tikal, by contrast, the last mature sapodilla trees were cut around AD 741. <a class="cite" href="#src-robin">pp. 174, 200</a> Chan’s people stayed about as healthy as before through the end of the Classic period, while health declined at the big centers. <a class="cite" href="#src-robin">pp. 1–2, 11</a></p>
+
+      <h3>They made their own sacred world</h3>
+      <p>Behind one modest house, a teenage Belizean excavator, Bernabe Camal Jr., found four river cobbles around a broken piece of greenstone axe. Robin first took the fragment for trash. Camal pointed out that the cobbles sat at the four directions, each a different color, and asked if that meant something. Weeks later Robin saw the same colors and directions in a drawing of the Maya model of the world. A farming family had made its home sacred the way kings did, with river stones instead of jade. <a class="cite" href="#src-robin">Robin, pp. 76–77</a> Later finds convinced Robin that ideas like this began in farmers’ homes, and only afterward became royal religion. <a class="cite" href="#src-robin">p. 77</a> Every excavated Chan household had incense burners and buried offerings. <a class="cite" href="#src-robin">p. 160</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="cache">
+      <div class="frame"><div class="stage"></div><p class="static">An excavation surface reveals four river cobbles around a greenstone axe fragment beside a small underground chamber: a household model of the world.</p></div>
+      <figcaption><b>Fig. 8</b>Four stones and a broken axe.</figcaption>
+    </figure>
+
+    <div class="column">
+      <h3>They governed together, and took up the kings’ symbols on their own terms</h3>
+      <p>Chan was not a village of equals. It had leading families and a head family in each neighborhood. <a class="cite" href="#src-robin">Robin, pp. 104–105, 166</a> But by the Classic period its leaders favored a group-centered politics. <a class="cite" href="#src-robin">pp. 144–145, 166–167</a> The only vaulted stone building at Chan held a room facing the plaza for meetings and, next to it, a room for divination, which Robin links to collective decision-making. <a class="cite" href="#src-robin">pp. 164–166</a> When royal power faded, Chan’s people raised at least two stelae of their own. They left them blank. <a class="cite" href="#src-robin">pp. 79–80, 171–172</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="stela1">
+      <div class="frame"><div class="stage"></div><p class="static">Limestone fragments are fitted together into Chan’s Stela 1. It turns out to be uncarved: a royal form, taken up by a farming community, with no king on it.</p></div>
+      <figcaption><b>Fig. 9</b>A stela without a king.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>Chan’s farmers also did not simply wait on the capital for luxuries. Green obsidian from Pachuca, in central Mexico, about 1,070 kilometers away, turns up at Chan, but none was identified in the Xunantunich collections studied, which suggests trade ties the kings did not control. <a class="cite" href="#src-robin">Robin, pp. 85, 144</a> Robin argues that the families who were already there, with their terraces, workshops, and connections, limited how much power the new capital could ever gather. <a class="cite" href="#src-robin">pp. 10, 113–115</a></p>
+
+      <p>None of this made Chan immortal. Its population fell hard in the Terminal Classic, and the community eventually dispersed. Robin finds no sign of environmental ruin; the mature forest still thrived. People left as the old seats of royal power across the lowlands fell apart around them. <a class="cite" href="#src-robin">Robin, pp. 168–173</a> Chan did not escape the end of kings. It absorbed it, held its people for generations longer than the capital next door, and kept its center sacred after most families had gone.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ACT V ===================== -->
+  <section class="act" id="act-5" data-year="1520" aria-labelledby="h-act5">
+    <div class="column">
+      <header class="act-head">
+        <p class="eyebrow num"><span class="act-n" data-n="5" aria-hidden="true"></span><span class="sr-only">Part five</span></p>
+        <h2 id="h-act5">Still here</h2>
+      </header>
+
+      <p>Centuries after the southern cities emptied, the Spanish invasion brought something worse. Across Mexico, smallpox in 1520 and epidemics of <em>cocoliztli</em> in 1545 and 1576 cut the population from about 22 million to under 2 million. <a class="cite" href="#src-intro">Intro slides, 19</a> A Maya book written in Yucatán, the <em>Chilam Balam of Chumayel</em>, remembers the strangers from the east: “They were the ones who first brought disease here to our land, the land of us who are Maya.” <a class="cite" href="#src-intro">Intro slides, 18</a> Missionaries burned hundreds of Maya hieroglyphic books. Only four are known to survive. <a class="cite" href="#src-tedlock">Tedlock, p. 25</a></p>
+
+      <p>The <em>Popol Vuh</em> made it through by hiding in plain sight. In the mid-1500s, K’iche’ lords wrote it down in the Roman alphabet the missionaries had taught them, “amid the preaching of God, in Christendom now,” and left their own names off it. <a class="cite" href="#src-popolvuh">Popol Vuh, p. 63</a> <a class="cite" href="#src-tedlock">Tedlock, pp. 21, 25</a> Tedlock calls the alphabet a “mask for ancient texts,” the way saints became masks for gods. <a class="cite" href="#src-tedlock">p. 25</a> A friar copied the manuscript around 1701, and that copy now sits in the Newberry Library in Chicago. <a class="cite" href="#src-tedlock">p. 27</a></p>
+
+      <p>The people are still here, and so are their questions. On Robin’s first trip to Belize in 1986, Belizeans asked her again and again, “What would life have been like for an ordinary person like me?” <a class="cite" href="#src-robin">Robin, p. xvii</a> Belizean crew members made some of Chan’s key finds. In 2007 the team left a replica incense burner on an exposed altar. When they returned in 2009, someone had burned incense in it and left a book on the altar. <a class="cite" href="#src-robin">pp. 80–81</a> Also in 2007, Maya communities in Belize’s Toledo District went to court to defend their traditional land rights against logging and oil leases, and the Supreme Court of Belize decided in their favor. <a class="cite" href="#src-mgn">McAnany &amp; Gallareta Negrón, pp. 166–167</a></p>
+
+      <p>That is why the word matters. Telling living people that their ancestors “died out” in the tenth century, McAnany and Gallareta Negrón write, is “denigrating,” and it happens while the ruins of those ancestors support a “mega-million dollar tourist industry.” <a class="cite" href="#src-mgn">p. 165</a> The course this project comes from uses the term <em>Ancestral Maya</em>, or <em>Los Antiguos</em>, instead of “ancient versus modern.” <a class="cite" href="#src-intro">Intro slides, 1</a> The people at the ruins are not tourists at a stranger’s grave. They are family.</p>
+    </div>
+  </section>
+
+  <!-- ===================== CONCLUSION ===================== -->
+  <section class="act conclusion" id="conclusion" data-year="today" aria-labelledby="h-end">
+    <div class="column">
+      <header class="act-head">
+        <h2 id="h-end">The corn comes back</h2>
+      </header>
+
+      <p>Go back to the Hero Twins. Before they walked down to the lords of death, each twin planted an ear of corn in the center of their grandmother’s house. If the corn dried, she should say, “Perhaps they died.” If it sprouted, “Perhaps they live.” <a class="cite" href="#src-popolvuh">Popol Vuh, p. 116</a> In the underworld the twins let themselves be killed, and their ground bones were spilled into a river. On the fifth day they reappeared. <a class="cite" href="#src-popolvuh">pp. 130–132</a> At home the corn dried, then sprouted again. The grandmother burned incense before it and named it Middle of the House, Middle of the Harvest, Living Ears of Green Corn. <a class="cite" href="#src-popolvuh">pp. 139–140</a></p>
+    </div>
+
+    <figure class="artifact wide" data-artifact="sprout">
+      <div class="frame dark"><div class="stage"></div><p class="static">In a dark house lit by a hearth, two ears planted in the earth floor dry while, far below, the twins’ ground bones are spilled into a river. Then the ears sprout again into a tall maize plant.</p></div>
+      <figcaption><b>Fig. 10</b>The corn comes back.</figcaption>
+    </figure>
+
+    <div class="column">
+      <p>The <em>Popol Vuh</em> is a story, not a field report. But it says plainly what its tellers thought lasts: the seed, not the stone. The archaeology points the same way. Royal dates stop at AD 909. Household offerings, terraces, forest, languages, and families keep going, thinned and changed, but still there. Divine kings were the most visible part of Maya society and the least durable. The farmers who fed them, field by field and day by day, are much of the reason there is still a Maya world to talk about.</p>
+
+      <p>The collapse story teaches that a civilization is its monuments, and that when the monuments stop, the people stop. Chan teaches a different measure of success: health, a living forest, soil that stays on the hill, and a community that lasts two thousand years. <a class="cite" href="#src-robin">Robin, pp. 174–175, 199–202</a> If we want lessons from the Maya, that is a better one than Diamond’s. Build low and wide. Keep the forest. Remember who made you. Grow what you are made of.</p>
+
+      <p class="closing">The kings are stone now. <span>The maize came back.</span></p>
+    </div>
+  </section>
+
+  <!-- ===================== SOURCES ===================== -->
+  <section class="sources" id="sources" aria-labelledby="h-sources">
+    <div class="column">
+      <h2 id="h-sources">Sources</h2>
+      <p class="label">All evidence comes from course materials.</p>
+      <ol class="biblio">
+        <li id="src-robin">Robin, Cynthia. 2013. <cite>Everyday Life Matters: Maya Farmers at Chan.</cite> Gainesville: University Press of Florida. Prologue and Chapters 1–8.</li>
+        <li id="src-diamond">Diamond, Jared. 2005. “The Maya Collapses.” Chapter 5 in <cite>Collapse: How Societies Choose to Fail or Succeed</cite>, 157–177. New York: Viking.</li>
+        <li id="src-mgn">McAnany, Patricia A., and Tomás Gallareta Negrón. 2010. “Bellicose Rulers and Climatological Peril? Retrofitting Twenty-First-Century Woes on Eighth-Century Maya Society.” In <cite>Questioning Collapse</cite>, edited by Patricia A. McAnany and Norman Yoffee, 142–175. Cambridge: Cambridge University Press.</li>
+        <li id="src-lewis">Lewis, Krista. 2010. “Did They Fail? Could They Choose?” <cite>Science</cite> 327: 413–414.</li>
+        <li id="src-hi">Houston, Stephen D., and Takeshi Inomata. 2009. <cite>The Classic Maya.</cite> Cambridge: Cambridge University Press. Chapters 4–5.</li>
+                <li id="src-lopez">López Oliva, Macarena Soledad. 2019. “Tikal: Maya Geography and Culture.” In <cite>Encyclopedia of Global Archaeology</cite>, edited by Claire Smith. Cham: Springer Nature.</li>
+        <li id="src-rosado">Rosado-Ramírez, Roberto. “Ancient Cities in the Americas: Imagining Maya Ruins since the 16th Century.” Manuscript for <cite>Archaeology and Its Avatars in Cultural Theory</cite>, edited by Jorge Coronado and Alexander Herrera.</li>
+        <li id="src-tedlock">Tedlock, Dennis. 1996. Introduction to <cite>Popol Vuh: The Mayan Book of the Dawn of Life</cite>, revised edition, 21–30. New York: Simon &amp; Schuster.</li>
+        <li id="src-popolvuh"><cite>Popol Vuh.</cite> Translated by Dennis Tedlock. Revised edition, 1996. Creation story, pp. 63–73, 145–151, 198–199; Hero Twin story, pp. 91–142.</li>
+        <li id="src-intro">Course lecture slides, “Maya Introduction,” 2026.</li>
+        <li id="src-chron">Course lecture slides, “Maya Chronology,” 2026.</li>
+      </ol>
+      <div class="colophon">
+        <p class="label">About this project</p>
+        <p>Made by Tony Park as a public-facing final project for a Northwestern University course on the ancestral Maya. The Chan diorama was modeled and lit in Blender entirely with Python scripts; every other figure is drawn in code in your browser. No photographs, no tracking. The diorama is an interpretive reconstruction based on Robin’s published descriptions, not a survey map.</p>
+        <p><button class="btn" type="button" data-action="lofi">Switch reading mode</button> <a class="btn" href="#top">Back to the top</a></p>
+      </div>
+    </div>
+  </section>
+
+  </article>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
