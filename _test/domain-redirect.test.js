@@ -85,8 +85,6 @@ test("caches media for a month but keeps CSS revalidating", async () => {
   assert.equal(css.headers.get("cache-control"), null);
 });
 
-test("keeps the GitHub Pages alias pointed at matching new-domain URLs", () => {
-  const head = readFileSync("_includes/head.html", "utf8");
-  assert.match(head, /location\.hostname === 'realtonypark\.github\.io'/);
-  assert.match(head, /location\.replace\('https:\/\/tonypark\.dev' \+ location\.pathname \+ location\.search \+ location\.hash\)/);
+test("keeps the GitHub Pages alias on a 301 to the new domain", () => {
+  assert.equal(readFileSync("CNAME", "utf8").trim(), "tonypark.dev");
 });
