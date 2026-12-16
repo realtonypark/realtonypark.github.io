@@ -18,17 +18,61 @@ test("redirects www and HTTP requests to the HTTPS apex while preserving paths a
   }
 });
 
+// Fake ASSETS binding: serves the given path → body map, 404 for anything else.
+const assets = (files) => ({
+  fetch: async (request) => {
+    const { pathname } = new URL(request.url);
+    if (!(pathname in files)) return new Response("not found", { status: 404 });
+    return new Response(request.method === "HEAD" ? null : files[pathname], { headers: { "Content-Type": "text/html" } });
+  },
+});
+const site = assets({
+  "/about/": "about page",
+  "/2026/10/21/post/": "<html>post</html>",
+  "/2026/10/21/post/index.md": "# Post",
+  "/llms.txt": "# Tony Park",
+  "/assets/a.webp": "img",
+  "/assets/main.css": "css",
+});
+
 test("serves HTTPS apex requests from static assets", async () => {
   const worker = await workerPromise;
-  const request = new Request("https://tonypark.dev/about/");
-  const assetResponse = new Response("about page");
-  const response = await worker.fetch(request, {
-    ASSETS: { fetch: (assetRequest) => {
-      assert.equal(assetRequest.url, request.url);
-      return assetResponse;
-    } },
-  });
-  assert.equal(response, assetResponse);
+  const response = await worker.fetch(new Request("https://tonypark.dev/about/"), { ASSETS: site });
+  assert.equal(await response.text(), "about page");
+  assert.equal(response.headers.get("link"), null);
+});
+
+test("serves the Markdown copy to agents that ask for it", async () => {
+  const worker = await workerPromise;
+  for (const [url, body] of [["https://tonypark.dev/2026/10/21/post/", "# Post"], ["https://tonypark.dev/", "# Tony Park"]]) {
+    const response = await worker.fetch(new Request(url, { headers: { Accept: "text/markdown, text/html;q=0.9" } }), { ASSETS: site });
+    assert.equal(await response.text(), body);
+    assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8");
+    assert.equal(response.headers.get("vary"), "Accept");
+  }
+});
+
+test("advertises the Markdown copy on HTML pages", async () => {
+  const worker = await workerPromise;
+  const response = await worker.fetch(new Request("https://tonypark.dev/2026/10/21/post/"), { ASSETS: site });
+  assert.equal(await response.text(), "<html>post</html>");
+  assert.equal(response.headers.get("vary"), "Accept");
+  assert.match(response.headers.get("link"), /<https:\/\/tonypark\.dev\/2026\/10\/21\/post\/index\.md>; rel="alternate"; type="text\/markdown"/);
+});
+
+test("points Markdown copies at their canonical page", async () => {
+  const worker = await workerPromise;
+  const response = await worker.fetch(new Request("https://tonypark.dev/2026/10/21/post/index.md"), { ASSETS: site });
+  assert.equal(response.headers.get("content-type"), "text/markdown; charset=utf-8");
+  assert.equal(response.headers.get("link"), '<https://tonypark.dev/2026/10/21/post/>; rel="canonical"');
+});
+
+test("caches media for a month but keeps CSS revalidating", async () => {
+  const worker = await workerPromise;
+  const image = await worker.fetch(new Request("https://tonypark.dev/assets/a.webp"), { ASSETS: site });
+  assert.match(image.headers.get("cache-control"), /max-age=2592000/);
+  const css = await worker.fetch(new Request("https://tonypark.dev/assets/main.css"), { ASSETS: site });
+  assert.equal(css.headers.get("cache-control"), null);
 });
 
 test("keeps the GitHub Pages alias pointed at matching new-domain URLs", () => {
