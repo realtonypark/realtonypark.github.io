@@ -28,7 +28,6 @@
     <link rel="stylesheet" href="{{ "/assets/main.css" | relative_url }}">
 
     {%- feed_meta -%}
-    <link rel="alternate" type="text/markdown" href="{{ '/llms.txt' | absolute_url }}" title="llms.txt">
     <!-- Prerender a page when a visitor hovers or touches its link, so the next page opens with no wait. /maya/ is a heavy WebGL page; skip it. -->
     <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/assets/*"}},{"not":{"href_matches":"/maya/*"}}]},"eagerness":"moderate"}]}</script>
     {%- if site.google_analytics -%}

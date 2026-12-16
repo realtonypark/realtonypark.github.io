@@ -25,7 +25,9 @@ export default {
 
 		// Agents that ask for Markdown get it at the canonical URL (content negotiation).
 		const mdUrl = new URL(markdownPath(url.pathname), ORIGIN);
-		const wantsMarkdown = (request.headers.get("Accept") || "").includes("text/markdown");
+		const accept = request.headers.get("Accept") || "";
+		const markdownQuality = quality(accept, "text/markdown");
+		const wantsMarkdown = markdownQuality > 0 && markdownQuality >= quality(accept, "text/html");
 		const [page, markdown] = await Promise.all([
 			wantsMarkdown ? null : env.ASSETS.fetch(request),
 			env.ASSETS.fetch(new Request(mdUrl, { method: wantsMarkdown ? request.method : "HEAD" })),
@@ -39,6 +41,17 @@ export default {
 		});
 	},
 };
+
+// q-value that an Accept header gives a media type: 1 when listed without q, 0 when absent.
+function quality(accept, type) {
+	for (const range of accept.toLowerCase().split(",")) {
+		const [name, ...params] = range.split(";").map((part) => part.trim());
+		if (name !== type) continue;
+		const q = params.find((param) => param.startsWith("q="));
+		return q ? Number(q.slice(2)) || 0 : 1;
+	}
+	return 0;
+}
 
 function markdownHeaders(pagePath) {
 	return {

@@ -52,6 +52,16 @@ test("serves the Markdown copy to agents that ask for it", async () => {
   }
 });
 
+test("serves HTML when the Accept header ranks Markdown at zero or below HTML", async () => {
+  const worker = await workerPromise;
+  for (const accept of ["text/markdown;q=0", "text/html, text/markdown;q=0.5", "text/html,application/xhtml+xml,*/*;q=0.8"]) {
+    const response = await worker.fetch(new Request("https://tonypark.dev/2026/10/21/post/", { headers: { Accept: accept } }), { ASSETS: site });
+    assert.equal(await response.text(), "<html>post</html>", accept);
+  }
+  const upper = await worker.fetch(new Request("https://tonypark.dev/2026/10/21/post/", { headers: { Accept: "Text/Markdown" } }), { ASSETS: site });
+  assert.equal(await upper.text(), "# Post");
+});
+
 test("advertises the Markdown copy on HTML pages", async () => {
   const worker = await workerPromise;
   const response = await worker.fetch(new Request("https://tonypark.dev/2026/10/21/post/"), { ASSETS: site });
