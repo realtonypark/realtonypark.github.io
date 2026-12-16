@@ -16,7 +16,6 @@ You can never lose if you never quit.
 
 ## Featured Posts
 
-- [Made of Maize: An Interactive Public Archaeology of the Ancestral Maya](/maya/)
 - [Building a (Mini) Bitcoin: How a Blockchain Actually Reaches Consensus]({% link _posts/2026-07-17-building-a-mini-bitcoin.md %})
 - [Building a Python Interpreter in C]({% link _posts/2026-02-02-building-python-interpreter-in-c.md %})
 - [Investment Strategy Memo]({% link _posts/2026-09-24-investment-strategy-memo.md %})
