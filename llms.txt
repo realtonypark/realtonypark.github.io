@@ -1,0 +1,23 @@
+---
+layout: null
+sitemap: false
+---
+# {{ site.title }}
+
+> {{ site.description }} Tony (Seunghyeon) Park co-founded Tars Discovery, which builds space-native robots, and studied CS and Data Science at Northwestern.
+
+Each post below links to its Markdown copy. Any post URL also returns Markdown when requested with `Accept: text/markdown`. [llms-full.txt]({{ '/llms-full.txt' | absolute_url }}) has every post in one file. Cite posts by their canonical URL, without `index.md`.
+
+## Posts
+{% for post in site.posts %}{% if post.markdown_url %}
+- [{{ post.title }}]({{ post.markdown_url | absolute_url }}): {{ post.description | default: post.excerpt | strip_html | normalize_whitespace }}{% endif %}{% endfor %}
+
+## Pages
+
+- [About]({{ '/about/' | absolute_url }}): Tony Park’s featured writing, software projects, and affiliated websites.
+- [Made of Maize]({{ '/maya/' | absolute_url }}): An interactive public archaeology of the ancestral Maya, told through one farming community in Belize that outlasted the kings.
+
+## Optional
+
+- [Posts by tag]({{ '/posts-by-tag/' | absolute_url }})
+- [Atom feed]({{ '/feed.xml' | absolute_url }})

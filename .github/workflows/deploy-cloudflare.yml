@@ -23,3 +23,15 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Tell IndexNow engines (Bing, which feeds ChatGPT and Copilot search, plus Naver, Yandex, Seznam, Yep) what to recrawl.
+      # shortcut: sends every sitemap URL on each deploy; send only changed URLs if the sitemap grows past a few hundred.
+      - name: Ping IndexNow
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          urls = re.findall(r"<loc>(.*?)</loc>", open("_site/sitemap.xml").read())
+          body = json.dumps({"host": "tonypark.dev", "key": "116714319c63b8cbe9bd0e1459d9ae62", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", body, {"Content-Type": "application/json; charset=utf-8"})
+          print(urllib.request.urlopen(req, timeout=30).status, len(urls), "URLs")
+          PY
