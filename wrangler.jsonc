@@ -8,6 +8,7 @@
 		"run_worker_first": true,
 		"not_found_handling": "404-page"
 	},
+	"services": [{ "binding": "SH", "service": "sh" }],
 	"routes": [
 		{ "pattern": "tonypark.dev", "custom_domain": true },
 		{ "pattern": "www.tonypark.dev", "custom_domain": true }

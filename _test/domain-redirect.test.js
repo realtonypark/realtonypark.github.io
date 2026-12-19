@@ -88,3 +88,21 @@ test("caches media for a month but keeps CSS revalidating", async () => {
 test("keeps the GitHub Pages alias on a 301 to the new domain", () => {
   assert.equal(readFileSync("CNAME", "utf8").trim(), "tonypark.dev");
 });
+
+test("forwards /sh to the SH binding", async () => {
+  const worker = await workerPromise;
+  const env = { ASSETS: site, SH: { fetch: async () => new Response("sh") } };
+  for (const path of ["/sh", "/sh/", "/sh/api/state"]) {
+    const response = await worker.fetch(new Request(`https://tonypark.dev${path}`), env);
+    assert.equal(await response.text(), "sh", path);
+  }
+  for (const path of ["/shop/", "/shelf"]) {
+    const response = await worker.fetch(new Request(`https://tonypark.dev${path}`), env);
+    assert.notEqual(await response.text(), "sh", path);
+  }
+  const redirect = await worker.fetch(new Request("https://www.tonypark.dev/sh/"), env);
+  assert.equal(redirect.status, 301);
+  assert.equal(redirect.headers.get("location"), "https://tonypark.dev/sh/");
+  const http = await worker.fetch(new Request("http://tonypark.dev/sh/api/state"), env);
+  assert.equal(http.status, 301);
+});

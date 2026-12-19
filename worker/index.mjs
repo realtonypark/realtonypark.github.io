@@ -15,6 +15,8 @@ export default {
 			return Response.redirect(url.toString(), 301);
 		}
 
+		if (url.pathname === "/sh" || url.pathname.startsWith("/sh/")) return env.SH.fetch(request);
+
 		if (!url.pathname.endsWith("/")) {
 			const response = await env.ASSETS.fetch(request);
 			if (!response.ok) return response;
